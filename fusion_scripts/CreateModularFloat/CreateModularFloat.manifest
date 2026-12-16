@@ -1,0 +1,10 @@
+{
+	"autodeskProduct":	"Fusion",
+	"type":	"script",
+	"author":	"Antigravity CAD Audit",
+	"description":	{
+		"":	"Generates the Qidi Plus 4 10.5-inch (266.7 mm) Slide-On Core Float Ring (8 sealed 45-deg-vaulted lifeboat air chambers + 8 blind-top self-locking dovetail sockets) and the modular 45-deg Add-On Buoyancy Pie Section (expanding to 16-inch OD) with full parametric Fusion timeline."
+	},
+	"supportedOS":	"windows|mac",
+	"editEnabled":	true
+}

@@ -2,8 +2,8 @@
 """
 Autodesk Fusion Full-Timeline Parametric Complete Assembly Builder (`BuildCompleteAssembly`)
 ============================================================================================
-Builds the complete 5-component Mighty Oak Fountain Nozzle + Slide-Up Captive Plumbing Union
-assembly **WITH A FULL LIVE PARAMETRIC FUSION TIMELINE** inside Autodesk Fusion:
+Builds the complete Mighty Oak Fountain Nozzle + Slide-Up Captive Plumbing Union + Qidi Plus 4
+Modular `10.5"` Buoyancy Float assembly **WITH A FULL LIVE PARAMETRIC FUSION TIMELINE**:
 
   1. Imports your original `upper-shroud.f3d` via `createFusionArchiveImportOptions`
      (preserving all 21 native timeline features & 5 sketches), prunes dead features,
@@ -21,10 +21,15 @@ assembly **WITH A FULL LIVE PARAMETRIC FUSION TIMELINE** inside Autodesk Fusion:
      ports + `5.25 mm` pin hole -> `Extrude +1.50 mm`).
   5. Generates `m5x20-alignment-dowel-pin` natively in the timeline (`Sketch` + `Revolve` at
      `X = 57.9593 mm, Y = 2.5600 mm, Z = -9.25..+10.75 mm`).
-  6. Creates live **As-Built Joints** (`Rigid` joints on the dowel-pinned stack + a Z-axis
-     `Revolute` joint on `captive-union-nut`) so you can save/export a full-timeline `.f3d`!
+  6. Generates `float-core-ring-10.5in` (`266.70 mm` OD, 8 vaulted sealed air chambers, 8 blind-top
+     self-locking `45°` dovetail sockets) + `4x` linked `float-addon-pie-section` outrigger modules
+     (`0°, 90°, 180°, 270°`) seated on `upper-shroud`'s `17.1°` cone at `Z = -128.00..-16.00 mm`
+     (leaving both the top union nut and bottom `M110x3` Left-Handed thread 100% accessible).
+  7. Creates live **As-Built Joints** (`Rigid` joints + Z-axis `Revolute` joint on `captive-union-nut`)
+     so you can save/export a single full-timeline `.f3d`!
 """
 
+import importlib.util
 import math
 import os
 import traceback
@@ -407,10 +412,11 @@ def run(context):
             nozzle_f3d = dlg.filename
 
         proceed = ui.messageBox(
-            "Build the complete 5-part Mighty Oak Captive Union Assembly WITH FULL PARAMETRIC TIMELINE?\n\n"
+            "Build the complete Mighty Oak Captive Union + Qidi Plus 4 Modular 10.5\" Float Assembly WITH FULL PARAMETRIC TIMELINE?\n\n"
             "• Imports `upper-shroud.f3d` & `might-oak-nozzle.f3d` with all native sketches & timeline features.\n"
             "• Upgrades both timelines (160 mm / 45° Captive Flange + Right-Handed M165x3 nozzle collar).\n"
-            "• Builds parametric `captive-union-nut`, `tpu-24-port-face-gasket`, `m5x20-dowel-pin`, and As-Built Joints.",
+            "• Builds parametric `captive-union-nut`, `tpu-24-port-face-gasket`, `m5x20-dowel-pin`,\n"
+            "  `float-core-ring-10.5in`, `4x` linked `float-addon-pie-section` modules, and live As-Built Joints.",
             "BuildCompleteAssembly (Full Parametric Timeline Edition)",
             adsk.core.MessageBoxButtonTypes.OKCancelButtonType,
             adsk.core.MessageBoxIconTypes.QuestionIconType,
@@ -449,13 +455,36 @@ def run(context):
         pin_occ = _build_parametric_dowel_pin(root, log)
         nut_occ = _build_parametric_union_nut(root, log)
 
+        # 4. Build parametric Qidi Plus 4 10.5" Core Float Ring + 4 balanced Add-On Pie Occurrences (Z = -128 mm)
+        float_occs = []
+        float_script = os.path.join(repo_root, "fusion_scripts", "CreateModularFloat", "CreateModularFloat.py")
+        if os.path.isfile(float_script):
+            spec = importlib.util.spec_from_file_location("CreateModularFloat", float_script)
+            mod_float = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod_float)
+            if getattr(mod_float, "adsk", None) is None:
+                mod_float.adsk = adsk
+            mod_float._ensure_user_parameters(design, log)
+            core_float_occ, pie0_occ = mod_float.build_modular_float_components(root, place_in_assembly=True, log=log)
+            float_occs.extend([core_float_occ, pie0_occ])
+            for ang_deg in (90.0, 180.0, 270.0):
+                p_tr = adsk.core.Matrix3D.create()
+                p_tr.setToRotation(
+                    math.radians(ang_deg),
+                    adsk.core.Vector3D.create(0, 0, 1),
+                    adsk.core.Point3D.create(0, 0, 0),
+                )
+                p_tr.translation = adsk.core.Vector3D.create(0.0, 0.0, -12.80)
+                float_occs.append(root.occurrences.addExistingComponent(pie0_occ.component, p_tr))
+            log.append("Placed `float-core-ring-10.5in` + `4x` linked `float-addon-pie-section` modules at `Z = -128.0 mm`.")
+
         if design.snapshots.hasPendingSnapshot:
             design.snapshots.add()
 
-        # 4. Create live As-Built Joints
+        # 5. Create live As-Built Joints
         if shroud_occ is not None:
             as_built = root.asBuiltJoints
-            for occ in (nozzle_occ, gsk_occ, pin_occ):
+            for occ in [nozzle_occ, gsk_occ, pin_occ] + float_occs:
                 if occ is not None:
                     try:
                         abi = as_built.createInput(occ, shroud_occ, None)
@@ -472,14 +501,14 @@ def run(context):
                 ab_nut.setAsRevoluteJointMotion(adsk.fusion.JointDirections.ZAxisJointDirection)
                 jn = as_built.add(ab_nut)
                 jn.name = "Revolute-captive-union-nut"
-                log.append("Attached live `Rigid` + Z-axis `Revolute` As-Built Joints across all 5 components.")
+                log.append("Attached live `Rigid` + Z-axis `Revolute` As-Built Joints across all assembly & float components.")
             except Exception as j_exc:
                 log.append(f"Note: Components positioned; optional Revolute joint skipped ({j_exc}).")
 
         design.computeAll()
         report = "\n".join(log) + (
-            "\n\nSave or `File -> Export -> .f3d` to keep this single-file complete assembly "
-            "with its full parametric timeline, sketches, threads, and joints!"
+            "\n\nSave or `File -> Export -> .f3d` to keep this single-file complete floating assembly "
+            "with its full parametric timeline, sketches, threads, modular float, and joints!"
         )
         app.log("=== BuildCompleteAssembly (Full Timeline Edition) ===\n" + report)
         ui.messageBox(report, "BuildCompleteAssembly — Completed")

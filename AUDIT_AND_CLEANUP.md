@@ -10,26 +10,33 @@
 - **Zero Trapped Resin / Powder / Support Cavities:** All central and inter-shroud lightening pockets vent continuously from `Z = 0` up through the open central crown, and **all 24 water-jet bores (`0.625 in` / `15.875 mm` ID)** align across `Z = 0.000 mm` with **`0.0000 mm` XY error** and unobstructed flow from inlet to exit.
 - **Large Flat `Z = 0` Build-Plate Footprints:** `112.6 cm²` on `might-oak-nozzle-cleaned` (printed upright on `Z = 0`), `137.4 cm²` on `upper-shroud-cleaned` (flipped `180°` with `Z = 0` flat on the bed), and `52.0 cm²` on `captive-union-nut` (printed upright on `Z = 0`) give rock-solid bed adhesion without brims or rafts.
 
-### Key 3D-Printing & Mechanical Upgrades Delivered
-1. **Slide-Up Captive Plumbing Union Nut System (`captive-union-nut` + `160 mm / 45°` Shroud Flange + Right-Handed `M165x3` Nozzle Collar):**
+#### Key 3D-Printing & Mechanical Upgrades Delivered
+1. **Qidi Plus 4 Modular `10.5"` Slide-On Buoyancy Float System (`float-core-ring-10.5in` + `float-addon-pie-section`, Expandable `10.5" → 16.0"` OD):**
+   - **1-Piece `10.50 in` (`266.70 mm`) Core Float Ring** sized specifically for the **Qidi Plus 4 (`305 × 305 × 280 mm`)** build plate (`38.3 mm` XY margin, `0` supports inside or out). Slides up from the bottom of `upper-shroud` over the `M110x3` threads (`111.20 mm` slip bore) to self-center on `upper-shroud`'s `17.10°` cone (`Z = -128.00 .. -16.00 mm`), leaving **both** the top `captive-union-nut` and bottom Left-Handed `M110x3` threads 100% accessible.
+   - **`8×` Sealed `45°`-Vaulted Lifeboat Air Chambers (`3,155 cm³` trapped air, `4,655 cm³` displacement):** Delivers **`+3.06 kg` (`+6.75 lb`) net upward lift in ASA** (`+2.76 kg / +6.09 lb` in PETG) on the `10.5"` core ring alone — easily floating the entire Mighty Oak head + union + shroud with `+4.3–5.5 lb` of reserve lift!
+   - **Expandable `45°` Add-On Buoyancy Pie Sections (`1` to `8` pies → `16.00 in / 406.4 mm` OD):** `8×` blind-top `45°` dovetail sockets around the `10.5"` perimeter let you slide on modular `45°` pie sections from below (`+1.45 lb` extra net lift per pie in ASA, up to **`+18.35 lb` total net lift** with all `8` pies!). Upward water buoyancy locks each pie tighter into the solid `45°` dovetail roof underwater, backed by aligned `Ø 4.4 mm` tangential locking-pin / mooring cross-holes isolated in solid lower-boss armor.
+2. **Slide-Up Captive Plumbing Union Nut System (`captive-union-nut` + `160 mm / 45°` Shroud Flange + Right-Handed `M165x3` Nozzle Collar):**
    - Replaces the zero-preload split external thread across `Z = 0` with a true **1-piece Slide-Up Captive Union Nut** that slides up effortlessly from `upper-shroud`'s narrow `110 mm` bottom (`153.60 mm` lower lip bore = `+0.70 to +1.20 mm` slip clearance), seats against an **`OD = 160.00 mm`, `45.0°` self-centering conical flange** on `upper-shroud` (`22.3 cm²` bearing area), and threads onto **Right-Handed `M165x3`** external threads on `might-oak-nozzle` (`4.4–4.5` full turns with `+0.39 mm` radial / `+0.78 mm` diametral 3D-print flank clearance) to pull both dowel-pinned faces tightly together like a screw jack!
    - Preserves `upper-shroud`'s bottom **Left-Handed `M110x3`** inlet thread so it still screws directly onto your existing printed fountain riser base.
    - Includes an optional **`1.50 mm`-thick 95A TPU 24-Port Face Gasket** (`tpu-24-port-face-gasket.{step,stl}`) for high-pressure inter-port sealing.
-2. **Restore Full 4-Perimeter Outer Tube Wall (`[26] Extrude7` Gouge):** `Extrude7` (`Sketch18` arch cut) accidentally included `Sweep4` (`outter-tube`) in *Objects to Cut*, shaving the 8 outer nozzle walls from **`1.588 mm` (`4 × 0.40 mm` walls)** down to **`1.257 mm` (`~3` walls)** at `Z = 60 mm`. *(Automated in `CleanupMightOakNozzle.py`.)*
-3. **Eliminate Stray `-Z` Scrap Body (`entity#59`), Unjoined Body Seams & `Z = 0` Thread Feather Edges:**
-   - Removes the below-bed `-Z` scrap sleeve (`entity#59`) from `might-oak-nozzle`, converts the collar to a **Right-Handed `M165x3`** `Z = 0 .. +19.05 mm` collar with a **`1.84 mm × 45°` bottom `Z = 0` thread lead-in / anti-elephant's-foot chamfer**, and unifies `upper-shroud`'s 3 separate solids + new captive flange into clean, watertight solids.
-4. **Crown Tip Micro-Slivers (`Z = 174.53 mm`) & Center Hub Pinwheel Offset (`Extrude1`):** `Extrude1` (`-0.075 in` one-sided) offsets the 8 radial spokes at `R = 0`, and `inner-rib`/`side-rib` graze the `Z = 174.53 mm` inner nozzle exit rim (`64` micro-faces `< 0.1 mm²`).
+3. **Restore Full 4-Perimeter Outer Tube Wall (`[26] Extrude7` Gouge):** `Extrude7` (`Sketch18` arch cut) accidentally included `Sweep4` (`outter-tube`) in *Objects to Cut*, shaving the 8 outer nozzle walls from **`1.588 mm` (`4 × 0.40 mm` walls)** down to **`1.257 mm` (`~3` walls)** at `Z = 60 mm`. *(Automated in `CleanupMightOakNozzle.py`.)*
+4. **Eliminate Stray `-Z` Scrap Body (`entity#59`), Degenerate Spindle-Torus Shrouds, Unjoined Body Seams & `Z = 0` Thread Feather Edges:**
+   - Removes the below-bed `-Z` scrap sleeve (`entity#59`) from `might-oak-nozzle`, rebuilds all `56` self-intersecting spindle-torus (`R_major < R_minor`) shroud faces as exact non-periodic rational NURBS patches (`Z_min = 0.00 mm`), converts the collar to a **Right-Handed `M165x3`** `Z = 0 .. +19.05 mm` collar with a **`1.84 mm × 45°` bottom `Z = 0` thread lead-in chamfer**, and unifies `upper-shroud`'s solids + new captive flange.
+5. **Crown Tip Micro-Slivers (`Z = 174.53 mm`) & Center Hub Pinwheel Offset (`Extrude1`):** `Extrude1` (`-0.075 in` one-sided) offsets the 8 radial spokes at `R = 0`, and `inner-rib`/`side-rib` graze the `Z = 174.53 mm` inner nozzle exit rim (`64` micro-faces `< 0.1 mm²`).
 
 ### Branch Deliverables
 | File | Purpose | Verification Status |
 | :--- | :--- | :--- |
-| `mighty-oak-complete-assembly.f3d` / `.step` | **Complete 5-Component Assembled Fountain Nozzle + Captive Union System** (`mighty-oak-nozzle`, phase-matched `captive-union-nut`, `tpu-24-port-face-gasket`, `m5x20-alignment-dowel-pin`, and `upper-shroud` in mated 3D assembly coordinates with component names & colors). | `cadmpeg check: OK (0 errors, 0 warnings)`; `0` sheet bodies; `360°` helical thread flank clearance verified. |
+| `mighty-oak-complete-assembly.f3d` / `.step` | **Complete 10-Component Floating Fountain Assembly** (`mighty-oak-nozzle`, phase-matched `captive-union-nut`, `tpu-24-port-face-gasket`, `m5x20-alignment-dowel-pin`, `upper-shroud`, `float-core-ring-10.5in`, and `4×` balanced `float-addon-pie-section` modules at `0°, 90°, 180°, 270°`). | `cadmpeg check: OK (0 errors, 0 warnings)`; `12` closed solids, `0` sheet bodies; `0.000 mm³` boolean interference. |
+| `float-core-ring-10.5in.f3d` / `.step` / `.stl` | **1-Piece Qidi Plus 4 `10.50 in` (`266.70 mm` OD × `112.0 mm`) Slide-On Core Buoyancy Float Ring** (`8` sealed `45°`-vaulted air chambers, `17.1°` shroud cradle, `8×` blind-top `45°` dovetail sockets + `Ø 4.4 mm` locking-pin / mooring cross-holes). | `cadmpeg check: OK (0 errors, 0 warnings)`; `1` closed solid, `0` sheet bodies; STL `watertight=True`. |
+| `float-addon-pie-section.f3d` / `.step` / `.stl` | **Modular `45°` Add-On Buoyancy Pie Section** (`10.5" → 16.0" / 406.4 mm` OD, `2` sealed `45°`-vaulted air cells, slide-up male `45°` dovetail tongue with `0.34 mm` clearance + `Ø 4.4 mm` pin hole; print `1–8` pies as needed). | `cadmpeg check: OK (0 errors, 0 warnings)`; `1` closed solid, `0` sheet bodies; STL `watertight=True`. |
 | `might-oak-nozzle.f3d` & `upper-shroud.f3d` | Original parametric Fusion archives (kept **bit-for-bit untouched** vs `main`). | Decoded & audited (`51` + `21` timeline items). |
-| `captive-union-nut.f3d` / `.step` / `.stl` | **New 1-piece Slide-Up Captive Plumbing Union Nut** (`153.6 mm` lower bore, `45°` conical seat, `162.2 mm` flange bore, Right-Handed `M165x3` internal thread with `+0.39 mm` radial print clearance, `16×` `45°`-ramped grip ribs to `181.6 mm` OD). | `cadmpeg check: OK (0 errors, 0 warnings)`; STL `watertight=True` (`136.8 cm³`). |
+| `captive-union-nut.f3d` / `.step` / `.stl` | **1-Piece Slide-Up Captive Plumbing Union Nut** (`153.6 mm` lower bore, `45°` conical seat, `162.2 mm` flange bore, Right-Handed `M165x3` internal thread, `16×` `45°`-ramped grip ribs to `181.6 mm` OD). | `cadmpeg check: OK (0 errors, 0 warnings)`; `1` closed solid (`134.2 cm³`); STL `watertight=True`. |
 | `upper-shroud-cleaned.f3d` / `.step` | Cleaned `upper-shroud` upgraded with the **`OD = 160.0 mm`, `45.0°` Captive Union Flange Collar** (`Z = -12.05 .. 0.00 mm` + `0.6 mm` `Z = 0` chamfer), preserving the bottom **Left-Handed `M110x3`** thread. | `cadmpeg check: OK (0 errors, 0 warnings)`; `3` closed solids (`830.3 cm³`). |
 | `might-oak-nozzle-cleaned.f3d` / `.step` | Cleaned `1`-solid `might-oak-nozzle` with `-Z` scrap removed, spindle-torus shroud surfaces converted to non-periodic rational NURBS, and **Right-Handed `M165x3`** external collar (`Z = 0 .. +19.05 mm`) + `1.84 mm × 45°` `Z = 0` lead-in chamfer. | `cadmpeg check: OK (0 errors, 0 warnings)`; `1` closed solid (`743.0 cm³`, `Z_min = 0.00 mm`). |
 | `tpu-24-port-face-gasket.step` / `.stl` | Optional **`1.50 mm`-thick 95A TPU 24-Port + Dowel-Pin Face Gasket** (`OD = 159.2 mm`, `ID = 64.5 mm`, `24 × 16.50 mm` ports, `5.25 mm` pin hole). | `cadmpeg check: OK (0 errors, 0 warnings)`; STL `watertight=True` (`17.2 cm³`). |
-| `fusion_scripts/BuildCompleteAssembly/` | One-click Fusion assembly importer adding `mighty-oak-complete-assembly.step` into Fusion with grounded `upper-shroud` and live **As-Built Joints** (`Rigid` + Z-axis `Revolute` on `captive-union-nut`). | AST & manifest verified. |
+| `fusion_scripts/BuildCompleteAssembly/` | **Full-Timeline Fusion Complete Assembly Builder** — imports original `upper-shroud.f3d` + `might-oak-nozzle.f3d` with native timelines, upgrades both, builds parametric union nut, gasket, dowel pin, `10.5"` core float + `4` linked pie modules, and adds live **As-Built Joints**. | AST, manifest & mock `adsk` dry-run verified. |
+| `fusion_scripts/CreateModularFloat/` | Parametric Fusion generator creating `float-core-ring-10.5in` + `float-addon-pie-section` natively in any empty Fusion Design (`6` User Parameters). | AST, manifest & mock `adsk` dry-run verified. |
 | `fusion_scripts/CreateCaptiveUnionNut/` | Parametric Fusion generator creating `captive-union-nut` natively in any empty Fusion Design (`9` User Parameters). | AST & manifest verified. |
 | `fusion_scripts/CleanupUpperShroud/` | Parametric Fusion upgrader adding `21` User Parameters, creating the native `160 mm / 45°` Captive Union Flange (`Revolve Join`), and unifying all shroud bodies into `1` solid. | AST & manifest verified. |
 | `fusion_scripts/CleanupMightOakNozzle/` | Parametric Fusion upgrader adding `26` User Parameters, fixing `Extrude7`, pruning dead holes/splits, joining the collar, and switching `Thread7` to Right-Handed `M165x3` + `1.8 mm` `Z = 0` chamfer. | AST & manifest verified. |
@@ -38,15 +45,17 @@
 
 ## 2. Component, Body & Mass Properties Audit (3D-Printed Polymer vs Default Steel)
 
-- **Stored Physical Material Issue:** Both original `.f3d` files assign Fusion's default `"Steel, mill finish"` (`7.85 g/cm³`). All Fusion scripts automatically assign **`PETG Plastic` / `ABS` / `PLA`**.
-- **Actual 3D-Printed Volume & Filament Mass (`PETG` @ `1.27 g/cm³`):**
+- **Stored Physical Material Issue:** Both original `.f3d` files assign Fusion's default `"Steel, mill finish"` (`7.85 g/cm³`). All Fusion scripts automatically assign **`PETG Plastic` / `ABS` / `PLA`** (and on the Qidi Plus 4's active `65°C` heated chamber, **`ASA` @ `1.07 g/cm³`** is ideal for UV-proof outdoor buoyancy).
+- **Actual 3D-Printed Volume & Filament Mass (`ASA` @ `1.07 g/cm³` & `PETG` @ `1.27 g/cm³`):**
 
-| Part / Body | Z Bounds (`mm`) | Solid Volume | 100% Solid PETG | Est. Print Mass (4 Walls + 25% Gyroid) | Notes |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **`might-oak-nozzle-cleaned`** (`Body1` + RH `M165x3` Collar) | `0.000 .. +175.359` | `743.0 cm³` (`45.34 in³`) | `944 g` | `~585–680 g` | `1` unified closed solid (`Z_min = 0.00 mm`); Right-Handed `M165x3` collar + `Z = 0` chamfer. |
-| **`upper-shroud-cleaned`** (Manifold + `160 mm / 45°` Flange + LH `M110x3` Neck) | `-152.400 .. 0.000` | `830.3 cm³` (`50.67 in³`) | `1,054 g` | `~630–735 g` | Print flipped `180°` with `Z = 0` flat on build plate (`0.0 mm²` external overhang `> 45°`). |
-| **`captive-union-nut`** (1-Piece Slide-Up Union Nut) | `0.000 .. +30.000` *(print)* / `-14.20 .. +15.80` *(seated)* | `136.8 cm³` (`8.35 in³`) | `174 g` | `~120–140 g` | Print upright on `Z = 0` (`4` walls, `25–30%` Gyroid, zero supports). |
-| **`tpu-24-port-face-gasket`** *(Optional 95A TPU Seal)* | `0.000 .. +1.500` | `17.2 cm³` (`1.05 in³`) | `21 g` *(TPU)* | `21 g` (`100%` concentric) | `6` concentric bottom/top shells (`0.25 mm` layers) in `95A` or `85A` TPU. |
+| Part / Body | Z Bounds (`mm`) | Solid Plastic Volume | 100% Solid ASA / PETG | Est. Print Mass (Walls + Gyroid) | Notes |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **`might-oak-nozzle-cleaned`** (`Body1` + RH `M165x3` Collar) | `0.000 .. +175.359` | `743.0 cm³` | `795 g` / `944 g` | `~500–680 g` | `1` unified closed solid (`Z_min = 0.00 mm`); Right-Handed `M165x3` collar + `Z = 0` chamfer. |
+| **`upper-shroud-cleaned`** (Manifold + `160 mm / 45°` Flange + LH `M110x3` Neck) | `-152.400 .. 0.000` | `830.3 cm³` | `888 g` / `1,054 g` | `~540–735 g` | Print flipped `180°` with `Z = 0` flat on build plate (`0.0 mm²` external overhang `> 45°`). |
+| **`captive-union-nut`** (1-Piece Slide-Up Union Nut) | `0.000 .. +30.000` *(print)* / `-14.20 .. +15.80` *(seated)* | `134.2 cm³` | `144 g` / `170 g` | `~105–138 g` | Print upright on `Z = 0` (`4–5` walls, `25–30%` Gyroid, zero supports). |
+| **`tpu-24-port-face-gasket`** *(Optional 95A TPU Seal)* | `0.000 .. +1.500` | `17.2 cm³` | `21 g` *(TPU)* | `21 g` (`100%` concentric) | `6` concentric bottom/top shells (`0.25 mm` layers) in `95A` or `85A` TPU. |
+| **`float-core-ring-10.5in`** (`266.70 mm` OD Core Float) | `0.000 .. +112.000` *(print)* / `-128.00 .. -16.00` *(seated)* | `1,491 cm³` *(`+3,155 cm³` sealed air!)* | `1,595 g` / `1,893 g` | `~1,260 g` ASA / `~1,495 g` PETG | `4,655 cm³` displacement → **`+6.75 to +7.5 lb` net lift alone**! 1-piece Qidi Plus 4 print (`0` supports). |
+| **`float-addon-pie-section`** *(Each `45°` Add-On Pie, `1–8×`)* | `0.000 .. +112.000` *(print)* / `-128.00 .. -16.00` *(seated)* | `339 cm³` *(`+682 cm³` sealed air!)* | `363 g` / `431 g` | `~295 g` ASA / `~350 g` PETG | `1,021 cm³` displacement → **`+1.45 lb` ASA / `+1.30 lb` PETG extra net lift per pie** (`10.5" → 16.0"` OD). |
 
 ---
 
@@ -197,3 +206,50 @@ All 24 bores have identical `0.625 in` (`15.875 mm`) ID (`197.9 mm²` flow area 
    - **Orientation:** Flat on `Z = 0` (`1.50 mm` tall = `6–8` layers).
    - **Settings:** **`95A` or `85A` TPU**, `0.20–0.25 mm` layer height, **`100%` Concentric infill** (or `6` bottom + `6` top concentric surface layers) so every port is ringed by continuous unbroken elastomeric sealing beads.
 
+---
+
+## 9. Qidi Plus 4 Modular `10.5"` Buoyancy Float System (`float-core-ring-10.5in` + `float-addon-pie-section`)
+
+### 9.1 Slide-On Conical Cradle & Blind-Top Self-Locking Dovetail Architecture
+```
+                     [ might-oak-nozzle-cleaned ]
+                     |  captive-union-nut (RH)  |  <-- Z = -14.2..+15.8 mm (100% accessible above float!)
+      +--------------+---+------------------+---+--------------+
+      | Add-On Pie   ||  |  \ 17.1° Cone /  |  ||  Add-On Pie  | <-- Z = -16.0 mm float top deck (1.8 mm clearance)
+      | (2x Vaulted  ||45°\  \          /  /45°||  (Expandable |     8x Blind-Top 45° Self-Locking Dovetail Roofs:
+      |  Air Cells)  ||Stop\  \ Shroud /  /Stop||   1..8 Pies  |     Water buoyancy pushes pies UP into solid roof!
+      | R=133.7..203 ||Pin o|  |Slip ID|  |o Pin|  -> 16.0" OD)| <-- Ø4.4 mm isolated locking-pin / mooring holes
+      +--------------+------+--+-------+--+-----+--------------+ <-- Z = -128.0 mm float bottom
+                               |M110x3 |                         <-- Z = -152.4..-128.0 mm Left-Handed M110x3
+                               +-------+                             remains 100% exposed to lock float captive!
+```
+
+- **Exact `10.50 in` (`266.70 mm`) 1-Piece Core Ring for Qidi Plus 4 (`305 × 305 × 280 mm`):**
+  - Footprint `266.70 × 266.70 × 112.00 mm` leaves **`38.3 mm` (`19.15 mm/side`) XY bed margin** and **`168.0 mm` Z headroom** on the Qidi Plus 4.
+  - **Slide-Up Captive Fit on `upper-shroud`:** Lower `111.20 mm` slip bore (`R = 55.60 mm`) slides smoothly up from the bottom over the `109.76 mm` `M110x3` threads (`+1.44 mm` diametral clearance) and nests directly onto `upper-shroud`'s **`17.103°` conical taper** (`R = 56.10 → 76.72 mm`, `0.000000 mm³` boolean interference). Once your lower pump/standpipe adapter threads onto the exposed Left-Handed `M110x3` neck (`Z = -152.40 .. -128.00 mm`), the float is mechanically trapped and cannot slip off.
+- **`8×` Independent `45°`-Vaulted Lifeboat Air Chambers (`0` Internal Supports):**
+  - Instead of relying on open infill, the core ring is divided by `8` radial bulkheads into **8 independent hermetically sealed air chambers** (`3,155 cm³` total trapped air) with `2.80 mm` (`7`-wall) outer/inner/bottom hull armor and **`45.0°` self-supporting vaulted ceilings** meeting at a narrow `3.40 mm` apex bridge — zero internal or external supports required, and even if one chamber were ever punctured, `87.5%` of core buoyancy remains intact!
+- **Buoyancy-Locked Blind-Top `45°` Dovetails + Isolated `Ø 4.4 mm` Pin / Mooring Bores:**
+  - All `8` perimeter dovetail sockets (`k × 45°`) are **open at the bottom (`Z_print = 0 mm`)** and terminate in a **solid `45.0°` tapered stop roof at `Z_print = 88 → 98 mm`**. Each `float-addon-pie-section` (`0.34 mm` 3D-print dovetail clearance, `0.000000 mm³` interference) slides UP from underneath — so **in water, upward buoyancy force drives every pie tighter into the solid roof stop** (pies can never float upward off the ring!).
+  - Aligned **`Ø 4.4 mm` tangential cross-holes** (`X = 128.50 mm, Z_print = 7.00 mm`) pass purely through solid lower-boss armor (`> 3.1 mm` solid plastic wall separating the pin bore from every air chamber — zero leak path!) so you can insert an `M4` stainless screw, `4 mm` ASA/nylon pin, zip-tie, or pond-tether line to retain pies when lifting the fountain out of the water.
+
+### 9.2 Verified Buoyancy, Net Upward Lift & Scalability Table
+*(Calculated conservatively using 100%-solid CAD wall/boss plastic mass; printing with `5` walls + `20%` Gyroid infill inside the thick dovetail bosses saves an extra `~180–330 g`, adding another `+0.4 to +0.7 lb` of bonus lift!)*
+
+| Configuration | Outer Span | Displaced Water | Net Upward Lift (**ASA** `1.07 g/cm³`) | Net Upward Lift (**PETG** `1.27 g/cm³`) | Recommended Use Case |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Core `10.5"` Ring Only** (`0` pies) | `10.50 in` (`266.7 mm`) | `4,655 cm³` (`10.26 lb`) | **`+3.06 kg` (`+6.75 lb`)** | **`+2.76 kg` (`+6.09 lb`)** | Floats full Mighty Oak head + union + shroud (`~1.8–2.4 lb` wet load) at `~36%` draft with **`+4.3–5.0 lb` reserve lift**! |
+| **Core + `2` Opposite Pies** (`0°, 180°`) | `10.5" × 16.0"` | `6,697 cm³` (`14.76 lb`) | **`+4.38 kg` (`+9.65 lb`)** | **`+3.94 kg` (`+8.69 lb`)** | Extra hose/adapter payload + directional pitch stability. |
+| **Core + `4` Balanced Pies** (`0°, 90°, 180°, 270°`) | `16.00 in` (`406.4 mm` cross) | `8,739 cm³` (`19.27 lb`) | **`+5.69 kg` (`+12.55 lb`)** | **`+5.12 kg` (`+11.29 lb`)** | **Included in `mighty-oak-complete-assembly`** — wide `16"` outrigger roll stability against high-pressure jet reaction! |
+| **Core + All `8` Pies** (Full Circle) | `16.00 in` (`406.4 mm` full) | `12,823 cm³` (`28.27 lb`) | **`+8.33 kg` (`+18.35 lb`)** | **`+7.48 kg` (`+16.50 lb`)** | Maximum buoyancy — supports a heavy submersible pump + plumbing hung directly below `M110x3`! |
+
+### 9.3 Qidi Plus 4 Watertight Float Slicer Settings (`305 × 305 × 280 mm`)
+1. **Best Filament for Qidi Plus 4 — `ASA` (#1) or `PETG` (#2):**
+   - Your Qidi Plus 4's **enclosed `65°C` active chamber heater** makes **`ASA`** effortless to print warp-free at `266.7 mm` diameter (`255–265°C` nozzle, `100°C` PEI bed, `55–60°C` chamber). **`ASA` (`1.07 g/cm³`)** is inherently UV/sunlight-proof for outdoor ponds/pools and **`16%` lighter than PETG (`1.27 g/cm³`)**, giving you **`+0.66 to +1.85 lb` more net buoyancy** for free. (`PETG` at `240–245°C` nozzle / `75–80°C` bed also works great.)
+2. **Hermetic Watertight Wall & Seam Settings (`float-core-ring-10.5in.stl` & `float-addon-pie-section.stl`):**
+   - **Orientation:** Upright as exported (`Z = 0` flat on the PEI plate) — **Supports: `OFF` (`0` supports inside or out!)**.
+   - **Nozzle & Layer Height:** `0.40 mm` nozzle, **`0.20 mm` layer height** (`0.42–0.45 mm` line width).
+   - **Walls & Top/Bottom Shells:** **`5` or `6` wall loops** (Arachne wall generator, **Inner/Outer** order) + **`6` bottom shells** + **`6` top shells** (`1.20 mm` solid top/bottom skin). Since the hull walls are `2.6–2.8 mm` thick, `5–6` wall loops print the entire air-chamber shell as **100% solid concentric perimeters**!
+   - **Infill (Only Inside Dovetail Armor Bosses):** **`20%` Gyroid** (keeps dovetail sockets & locking-pin bosses rigid while trimming `~20%` plastic weight).
+   - **Seam & Extrusion Flow for 100% Leak-Free Fusion:** Enable **Scarf Joint Seam** (Contour & Hole) or **Random Seam**, set **Flow Ratio / Extrusion Multiplier `+2%`** (e.g. `1.00` instead of `0.98`), and print `+5°C` warmer than normal decorative prints so inter-layer bonds fuse hermetically watertight.
+   - **Multi-Pie Batching:** `float-addon-pie-section.stl` (`79.5 × 150.9 × 112.0 mm`) fits **`2` to `3` pie sections per Qidi Plus 4 build plate**!
