@@ -465,18 +465,32 @@ def run(context):
             if getattr(mod_float, "adsk", None) is None:
                 mod_float.adsk = adsk
             mod_float._ensure_user_parameters(design, log)
-            core_float_occ, pie0_occ = mod_float.build_modular_float_components(root, place_in_assembly=True, log=log)
-            float_occs.extend([core_float_occ, pie0_occ])
+            core_float_occ, pie0_occ, lpin0_occ = mod_float.build_modular_float_components(root, place_in_assembly=True, log=log)
+            float_occs.extend([core_float_occ, pie0_occ, lpin0_occ])
+            inv_sq2 = 1.0 / math.sqrt(2.0)
+            lp_r_cm = (109.35 - 15.90 * inv_sq2) / 10.0
+            lp_z_cm = -12.80 + (112.00 + 15.90 * inv_sq2) / 10.0
             for ang_deg in (90.0, 180.0, 270.0):
+                a_rad = math.radians(ang_deg)
                 p_tr = adsk.core.Matrix3D.create()
-                p_tr.setToRotation(
-                    math.radians(ang_deg),
-                    adsk.core.Vector3D.create(0, 0, 1),
-                    adsk.core.Point3D.create(0, 0, 0),
-                )
+                p_tr.setToRotation(a_rad, adsk.core.Vector3D.create(0, 0, 1), adsk.core.Point3D.create(0, 0, 0))
                 p_tr.translation = adsk.core.Vector3D.create(0.0, 0.0, -12.80)
                 float_occs.append(root.occurrences.addExistingComponent(pie0_occ.component, p_tr))
-            log.append("Placed `float-core-ring-10.5in` + `4x` linked `float-addon-pie-section` modules at `Z = -128.0 mm`.")
+
+                lp_tilt = adsk.core.Matrix3D.create()
+                lp_tilt.setToRotation(
+                    math.radians(135.0),
+                    adsk.core.Vector3D.create(0, 1, 0),
+                    adsk.core.Point3D.create(0, 0, 0),
+                )
+                lp_spin = adsk.core.Matrix3D.create()
+                lp_spin.setToRotation(a_rad, adsk.core.Vector3D.create(0, 0, 1), adsk.core.Point3D.create(0, 0, 0))
+                lp_tilt.transformBy(lp_spin)
+                lp_tilt.translation = adsk.core.Vector3D.create(
+                    lp_r_cm * math.cos(a_rad), lp_r_cm * math.sin(a_rad), lp_z_cm
+                )
+                float_occs.append(root.occurrences.addExistingComponent(lpin0_occ.component, lp_tilt))
+            log.append("Placed `float-core-ring-10.5in` + `4x` linked `float-addon-pie-section` & top `float-dovetail-lock-pin` modules.")
 
         if design.snapshots.hasPendingSnapshot:
             design.snapshots.add()
