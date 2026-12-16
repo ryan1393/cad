@@ -23,11 +23,13 @@
 ### Branch Deliverables
 | File | Purpose | Verification Status |
 | :--- | :--- | :--- |
+| `mighty-oak-complete-assembly.f3d` / `.step` | **Complete 5-Component Assembled Fountain Nozzle + Captive Union System** (`mighty-oak-nozzle`, phase-matched `captive-union-nut`, `tpu-24-port-face-gasket`, `m5x20-alignment-dowel-pin`, and `upper-shroud` in mated 3D assembly coordinates with component names & colors). | `cadmpeg check: OK (0 errors, 0 warnings)`; `0` sheet bodies; `360°` helical thread flank clearance verified. |
 | `might-oak-nozzle.f3d` & `upper-shroud.f3d` | Original parametric Fusion archives (kept **bit-for-bit untouched** vs `main`). | Decoded & audited (`51` + `21` timeline items). |
-| `captive-union-nut.f3d` / `.step` / `.stl` | **New 1-piece Slide-Up Captive Plumbing Union Nut** (`153.6 mm` lower bore, `45°` conical seat, `162.2 mm` flange bore, Right-Handed `M165x3` internal thread with `+0.39 mm` radial print clearance, `16×` `45°`-ramped grip ribs to `181.6 mm` OD). | `cadmpeg check: OK (0 errors, 0 warnings)`; STL `watertight=True` (`15,010` tris, `131.5 cm³`). |
-| `upper-shroud-cleaned.f3d` / `.step` | Cleaned `upper-shroud` upgraded with the **`OD = 160.0 mm`, `45.0°` Captive Union Flange Collar** (`Z = -12.05 .. 0.00 mm` + `0.6 mm` `Z = 0` chamfer), preserving the bottom **Left-Handed `M110x3`** thread. | `cadmpeg check: OK (0 errors, 0 warnings)`; `BRepCheck_Analyzer: Valid` (`830.3 cm³`). |
-| `might-oak-nozzle-cleaned.f3d` / `.step` | Cleaned `might-oak-nozzle` with `-Z` scrap removed and upgraded to a **Right-Handed `M165x3`** external collar (`Z = 0 .. +19.05 mm`) + `1.84 mm × 45°` `Z = 0` lead-in chamfer. | `cadmpeg check: OK (0 errors, 0 warnings)`; `BRepCheck_Analyzer: Valid` (`737.2 cm³`). |
-| `tpu-24-port-face-gasket.step` / `.stl` | Optional **`1.50 mm`-thick 95A TPU 24-Port + Dowel-Pin Face Gasket** (`OD = 159.2 mm`, `ID = 64.5 mm`, `24 × 16.50 mm` ports, `5.25 mm` pin hole). | `cadmpeg check: OK (0 errors, 0 warnings)`; STL `watertight=True` (`13,852` tris, `17.2 cm³`). |
+| `captive-union-nut.f3d` / `.step` / `.stl` | **New 1-piece Slide-Up Captive Plumbing Union Nut** (`153.6 mm` lower bore, `45°` conical seat, `162.2 mm` flange bore, Right-Handed `M165x3` internal thread with `+0.39 mm` radial print clearance, `16×` `45°`-ramped grip ribs to `181.6 mm` OD). | `cadmpeg check: OK (0 errors, 0 warnings)`; STL `watertight=True` (`136.8 cm³`). |
+| `upper-shroud-cleaned.f3d` / `.step` | Cleaned `upper-shroud` upgraded with the **`OD = 160.0 mm`, `45.0°` Captive Union Flange Collar** (`Z = -12.05 .. 0.00 mm` + `0.6 mm` `Z = 0` chamfer), preserving the bottom **Left-Handed `M110x3`** thread. | `cadmpeg check: OK (0 errors, 0 warnings)`; `3` closed solids (`830.3 cm³`). |
+| `might-oak-nozzle-cleaned.f3d` / `.step` | Cleaned `1`-solid `might-oak-nozzle` with `-Z` scrap removed, spindle-torus shroud surfaces converted to non-periodic rational NURBS, and **Right-Handed `M165x3`** external collar (`Z = 0 .. +19.05 mm`) + `1.84 mm × 45°` `Z = 0` lead-in chamfer. | `cadmpeg check: OK (0 errors, 0 warnings)`; `1` closed solid (`743.0 cm³`, `Z_min = 0.00 mm`). |
+| `tpu-24-port-face-gasket.step` / `.stl` | Optional **`1.50 mm`-thick 95A TPU 24-Port + Dowel-Pin Face Gasket** (`OD = 159.2 mm`, `ID = 64.5 mm`, `24 × 16.50 mm` ports, `5.25 mm` pin hole). | `cadmpeg check: OK (0 errors, 0 warnings)`; STL `watertight=True` (`17.2 cm³`). |
+| `fusion_scripts/BuildCompleteAssembly/` | One-click Fusion assembly importer adding `mighty-oak-complete-assembly.step` into Fusion with grounded `upper-shroud` and live **As-Built Joints** (`Rigid` + Z-axis `Revolute` on `captive-union-nut`). | AST & manifest verified. |
 | `fusion_scripts/CreateCaptiveUnionNut/` | Parametric Fusion generator creating `captive-union-nut` natively in any empty Fusion Design (`9` User Parameters). | AST & manifest verified. |
 | `fusion_scripts/CleanupUpperShroud/` | Parametric Fusion upgrader adding `21` User Parameters, creating the native `160 mm / 45°` Captive Union Flange (`Revolve Join`), and unifying all shroud bodies into `1` solid. | AST & manifest verified. |
 | `fusion_scripts/CleanupMightOakNozzle/` | Parametric Fusion upgrader adding `26` User Parameters, fixing `Extrude7`, pruning dead holes/splits, joining the collar, and switching `Thread7` to Right-Handed `M165x3` + `1.8 mm` `Z = 0` chamfer. | AST & manifest verified. |
@@ -36,14 +38,14 @@
 
 ## 2. Component, Body & Mass Properties Audit (3D-Printed Polymer vs Default Steel)
 
-- **Stored Physical Material Issue:** Both original `.f3d` files assign Fusion's default `"Steel, mill finish"` (`7.85 g/cm³`). All three Fusion scripts automatically assign **`PETG Plastic` / `ABS` / `PLA`**.
+- **Stored Physical Material Issue:** Both original `.f3d` files assign Fusion's default `"Steel, mill finish"` (`7.85 g/cm³`). All Fusion scripts automatically assign **`PETG Plastic` / `ABS` / `PLA`**.
 - **Actual 3D-Printed Volume & Filament Mass (`PETG` @ `1.27 g/cm³`):**
 
 | Part / Body | Z Bounds (`mm`) | Solid Volume | 100% Solid PETG | Est. Print Mass (4 Walls + 25% Gyroid) | Notes |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **`might-oak-nozzle-cleaned`** (`Body1` + RH `M165x3` Collar) | `0.000 .. +175.359` | `737.2 cm³` (`44.99 in³`) | `936 g` | `~580–675 g` | Stray `-Z` scrap sleeve (`49.8 cm³`) removed; Right-Handed `M165x3` collar + `Z = 0` chamfer. |
+| **`might-oak-nozzle-cleaned`** (`Body1` + RH `M165x3` Collar) | `0.000 .. +175.359` | `743.0 cm³` (`45.34 in³`) | `944 g` | `~585–680 g` | `1` unified closed solid (`Z_min = 0.00 mm`); Right-Handed `M165x3` collar + `Z = 0` chamfer. |
 | **`upper-shroud-cleaned`** (Manifold + `160 mm / 45°` Flange + LH `M110x3` Neck) | `-152.400 .. 0.000` | `830.3 cm³` (`50.67 in³`) | `1,054 g` | `~630–735 g` | Print flipped `180°` with `Z = 0` flat on build plate (`0.0 mm²` external overhang `> 45°`). |
-| **`captive-union-nut`** (1-Piece Slide-Up Union Nut) | `0.000 .. +30.000` *(print)* / `-14.20 .. +15.80` *(seated)* | `131.5 cm³` (`8.03 in³`) | `167 g` | `~115–135 g` | Print upright on `Z = 0` (`4` walls, `25–30%` Gyroid, zero supports). |
+| **`captive-union-nut`** (1-Piece Slide-Up Union Nut) | `0.000 .. +30.000` *(print)* / `-14.20 .. +15.80` *(seated)* | `136.8 cm³` (`8.35 in³`) | `174 g` | `~120–140 g` | Print upright on `Z = 0` (`4` walls, `25–30%` Gyroid, zero supports). |
 | **`tpu-24-port-face-gasket`** *(Optional 95A TPU Seal)* | `0.000 .. +1.500` | `17.2 cm³` (`1.05 in³`) | `21 g` *(TPU)* | `21 g` (`100%` concentric) | `6` concentric bottom/top shells (`0.25 mm` layers) in `95A` or `85A` TPU. |
 
 ---
