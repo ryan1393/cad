@@ -132,3 +132,70 @@ All 24 bores have identical `0.625 in` (`15.875 mm`) ID (`197.9 mm²` flow area 
    - **Wall generator:** **Arachne** (`4` wall loops, **Inner/Outer** wall order) — prints the `1.588 mm` tubes and `1.524 mm` shrouds as continuous solid perimeters with zero gap-fill vibration.
    - **Seam position:** **Random** or **Scarf Joint Seam** — prevents a vertical Z-seam ridge inside the `15.875 mm` water bores from disturbing laminar fountain jets.
    - **Layer height & material:** **`0.16 mm` or `0.20 mm`** (variable layer height `0.16 mm` on `Z = 0..13 mm` threads, `0.20 mm` on `Z = 13..175 mm` crown), **zero supports**, `0.20–0.25 mm` elephant's-foot compensation, in **PETG** or **ASA** (`4` top/bottom shells, `25%` Gyroid infill) for UV and continuous water-immersion durability.
+
+
+---
+
+## 7. Mating Part Audit & Thread Restoration — `upper-shroud.f3d`
+
+### 7.1 Mating Interface Verification (`Z = 0.000 mm`) & Root Cause of Missing Threads
+`upper-shroud.f3d` (`Z = -152.40 .. 0.00 mm`, `21` timeline features, `5` sketches, `44` parameters `d3..d397`) is the lower 24-channel conical distribution manifold that feeds `might-oak-nozzle.f3d` (`Z = 0.00 .. +175.36 mm`) across the `Z = 0.000 mm` mating plane:
+
+- **Exact Mating Alignment Verified:**
+  - **24 Water Ports (`0.625 in` / `15.875 mm` ID):** `Sketch8` (`d12 = 13.75 deg`, `d13 = d14 = 2.6 in`, `d15 = 8.5 deg`, `d16 = 2.25 deg`, `d17 = 1.75 in`, `d20..22 = 0.625 in`) matches `bottom` (`Sketch1`) in `might-oak-nozzle.f3d` with **`0.0000 mm` mathematical XY error**.
+  - **`M5 × 20 mm` Alignment Dowel Pin (`(X = 57.959 mm, Y = 2.560 mm)`):** **`0.0000 mm` XY offset** between `might-oak-nozzle.f3d` (`D = 5.075 mm` snug hole, `10.25 mm` deep) and `upper-shroud.f3d` (`d33 = 5.20 mm` slip-fit hole, `10.00 mm` deep).
+  - **Why the Upper `M165x3` Threads Were Missing:** Both parts were originally modeled together across `Z = 0` (`d1..d298` in the nozzle, `d299..d397` in `upper-shroud`). In `might-oak-nozzle.f3d`, `Extrude3` (`±0.75 in`) + `Thread7` (`M165x3` Left-Handed) + `Split9` (`Z = 0`) split one continuous threaded sleeve into `entity#58` (`Z = 0 .. +19.05 mm` for the nozzle) and **`entity#59` (`Z = -19.05 .. 0.00 mm` for `upper-shroud`)**, leaving `entity#59` behind in `might-oak-nozzle.f3d`.
+  - **Critical Helical Phase Rule (`19.05 mm / 3.00 mm = 6.35` turns):** Because `19.05 mm` is `6.35` pitches of `3.00 mm` (a `0.35`-turn / `126°` fractional phase!), `Thread7` in `might-oak-nozzle.f3d` **must stay anchored at `Z = -19.05 mm` and be split at `Z = 0`** (`root.xYConstructionPlane`) rather than changing `Extrude3` to `One Side (0 .. +19.05 mm)`. Both `upper-shroud-cleaned.step` and `might-oak-nozzle-cleaned.step` are verified to share identical `Z = 0` thread root (`R = 80.659 mm @ 288.51°, 359.49°`) and crest (`R = 82.382 mm @ 118.89°, 169.11°`) phase angles.
+
+### 7.2 Timeline & Body Issues Found in `upper-shroud.f3d`
+1. **3 Separate Unjoined Solid Bodies (+ 1 Missing Upper Thread Sleeve):**
+   - `Solid 0` (`f3d:brep:entity#1`, `Z = -101.60 .. 0.00 mm`, `719.6 cm³`): 24-channel lofted conical manifold (`6.000 in` smooth top cylinder `Z = -19.05 .. 0.00 mm`, missing `entity#59`).
+   - `Solid 1` (`f3d:brep:entity#17`, `Z = -152.40 .. -101.60 mm`, `89.6 cm³`): Lower **`M110x3` Left-Handed** inlet neck (`[14] Extrude5` created as `New Body` instead of `Join`, leaving a zero-clearance planar seam at `Z = -101.60 mm`).
+   - `Solid 2` (`f3d:brep:entity#18`, `Z = -152.40 .. -101.60 mm`, `1.0 cm³`, `3` faces): Central `-3.5°` drafted cone core (`[19] Extrude6` created as `New Body` instead of `Join`).
+2. **Dead / Unused Timeline Items & Parameters:**
+   - `[0] Base Feature2`: Empty `Base Feature` (`0` bodies).
+   - `[9] Extrude7`: Suppressed shallow cut (`d28 = (1/64) * 1 in`).
+   - `[17] Sketch11`: `226`-entity XZ cross-section reference sketch unused by downstream features.
+   - `0` User Parameters (`44` auto-named `d3..d397`) and default `"Steel, mill finish"` material (`~860 cm³` unified volume = `1,092 g` at `100%` solid PETG, or **`~650–760 g`** printed at 4 walls + 25% gyroid infill).
+3. **3D-Printing Orientation (`Z = 0` Face Flat on Build Plate — Flip `180°`):**
+   - Flipping `upper-shroud` **`180°` upside-down** so the wide `Z = 0` (`6.5 in` / `165 mm`) 24-hole face sits flat on the build plate eliminates external overhangs completely: the outer cone (`~17°`), inner central funnel (`~17.4°`), 24 lofted water channels (`<= 20°`), upper `M165x3` Left-Handed threads (`60°` flanks), and top `M110x3` Left-Handed threads (`60°` flanks) all print **support-free** (only the small central internal diffuser dome apex inside `Z = -101.6 .. -135 mm` bridges/vaults internally).
+
+### 7.3 Deliverables & Automated Cleanup for `upper-shroud.f3d`
+- **`upper-shroud-cleaned.f3d` & `upper-shroud-cleaned.step`:** Verified exports (`cadmpeg check: OK, 0 errors, 0 warnings`) with the missing phase-matched `M165x3` Left-Handed upper thread sleeve (`Z = -19.05 .. 0.00 mm`) restored at exact `(118.89°, 169.11°)` helical phase.
+- **`fusion_scripts/CleanupUpperShroud/` (`CleanupUpperShroud.py` + `.manifest` + `missing-M165x3-LH-thread-sleeve.step`):**
+  1. Open `upper-shroud.f3d` in Fusion → **Utilities → Scripts and Add-Ins** (`Shift+S`) → add `fusion_scripts/CleanupUpperShroud` → **Run**.
+  2. Creates **`19` named User Parameters** (`pin_nominal_dia = 5 mm`, `pin_slip_clearance = 0.2 mm`, `pin_slip_dia = 5.2 mm`, `base_od`, `collar_od`, `tube_bore_id`, `lower_neck_len`, `diffuser_sphere_dia`, etc.) and rebinds **`23` `d*` parameters**.
+  3. Deletes empty `Base Feature2` and suppressed `Extrude7`.
+  4. Imports `missing-M165x3-LH-thread-sleeve.step` into `Restored-M165x3-LH-Sleeve` and **boolean-joins all 4 bodies** (`24`-port cone + `M165x3` LH upper threads + `M110x3` LH lower neck + central core) into **`1` single watertight solid (`upper-shroud`)**, preserving Left-Handed threads on both `M165x3` and `M110x3` and assigning `PETG Plastic` / `ABS` / `PLA`.
+
+---
+
+## 8. Is There a Better Way to Connect These Two 3D-Printed Parts? (Engineering Recommendation)
+
+**Yes!** While we preserved your current **phase-matched split `M165x3` external thread** (`Option 1`) so everything works with your existing printed collar ring, here is why a split same-pitch thread is tricky — and two much stronger, leak-proof 3D-printed alternatives for your next revision:
+
+### Why a Same-Pitch Split External Thread (`Option 1`) Has Zero Clamping Squeeze
+Because both `might-oak-nozzle` and `upper-shroud` are pinned against rotation by the `5 mm` dowel pin and share the **exact same `3.0 mm/rev` Left-Handed thread pitch**, screwing a single `M165x3` ring across `Z = 0` advances `3.0 mm` per turn on both halves simultaneously. That means turning the ring generates **zero axial clamping preload** pulling the two faces together:
+- If a gasket, O-ring, or `0.2 mm` first-layer tolerance leaves even a tiny gap at `Z = 0`, the upper and lower helices shift out of phase and the ring either **binds at the seam** or **locks the gap open**, allowing pressurized water to cross-leak between the 24 ports.
+- Any parametric change to collar height (`19.05 mm / 3.00 mm = 6.35` turns) breaks helical phase across the two `.f3d` files unless re-split together.
+
+### Recommended Better Design #1: Slide-Up Captive Union Nut (Best for 3D Printing!)
+Because `upper-shroud` tapers down to **`110 mm` (`4.33 in`)** at its `M110x3` bottom while the `Z = 0` joint is **`165 mm` (`6.50 in`)**, a **1-piece Captive Union Nut** slides effortlessly **up from the narrow bottom of `upper-shroud`** (just like a PVC plumbing union):
+
+```
+   [ might-oak-nozzle ]    <-- Keep 100% of M165x3 external thread ONLY on nozzle (Z = 0..+16 mm)
+  ======================   <-- Z = 0 mating face + 5 mm dowel pin + optional 1.5 mm TPU gasket ring
+   \   upper-shroud   /    <-- Replace upper threads with a smooth 162.5 mm flange + 45° underside bevel
+    \                /         (prints upside-down on Z = 0 at 45° with ZERO supports!)
+     |   M110x3     |      <-- Slide 1-piece Captive Union Nut (154 mm bottom lip + M165x3 top internal
+                               threads) UP from this narrow 110 mm bottom end and screw onto nozzle!
+```
+
+1. **Massive Axial Clamping Force:** Spinning the Union Nut onto `might-oak-nozzle` pulls `upper-shroud`'s `45°` flange shoulder tightly against `Z = 0` like a screw jack — letting you add a thin **3D-printed TPU face gasket** (or O-ring groove outside the outer ports) for a 100% watertight high-pressure seal.
+2. **Zero Cross-File Thread Phase Matching:** Only `might-oak-nozzle` has the `M165x3` thread, so helical start angle never has to match across two `.f3d` files and never binds over a gasket gap.
+3. **100% Support-Free Printing:** All `45°` shoulders print cleanly without supports in the exact same orientations (`nozzle` upright on `Z = 0`, `upper-shroud` upside-down on `Z = 0`, `union nut` upright on its lip face).
+
+### Alternative #2: Left-Hand / Right-Hand Turnbuckle Collar Ring
+If you ever want an inline collar ring that does *not* slide up from the bottom of `upper-shroud`:
+- Keep **Left-Hand `M165x3`** on `upper-shroud` (`Z = -19 .. 0 mm`) and put **Right-Hand `M165x3`** on `might-oak-nozzle` (`Z = 0 .. +19 mm`).
+- Thread the outer ring **Left-Handed on its bottom half** and **Right-Handed on its top half** (with a `4 mm` internal relief groove at mid-height). Engaging both threads at the same time pulls the two dowel-pinned halves together at **`6.0 mm` per turn** with true clamping preload!
