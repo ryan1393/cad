@@ -3,7 +3,7 @@
 	"type":	"script",
 	"author":	"Antigravity CAD Audit",
 	"description":	{
-		"":	"Imports mighty-oak-complete-assembly.step (or positions the individual nozzle, upper-shroud, captive-union-nut, TPU 24-port gasket, and M5x20 alignment dowel pin) in Autodesk Fusion and creates live As-Built Joints (Rigid + Revolute on captive-union-nut)."
+		"":	"Builds the complete 5-component Mighty Oak Captive Union Assembly WITH FULL PARAMETRIC TIMELINE inside Autodesk Fusion (imports original upper-shroud.f3d & might-oak-nozzle.f3d with native timeline features, upgrades both for the Captive Union system, and natively models captive-union-nut, tpu-24-port-face-gasket, m5x20-dowel-pin, and As-Built Joints)."
 	},
 	"supportedOS":	"windows|mac",
 	"editEnabled":	true
