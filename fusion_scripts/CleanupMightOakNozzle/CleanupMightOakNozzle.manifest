@@ -1,0 +1,10 @@
+{
+	"autodeskProduct":	"Fusion",
+	"type":	"script",
+	"author":	"Antigravity CAD Audit",
+	"description":	{
+		"":	"Automates parametric cleanup, named User Parameters, suppressed-feature pruning, threaded-collar boolean join, and timeline naming fixes for might-oak-nozzle.f3d."
+	},
+	"supportedOS":	"windows|mac",
+	"editEnabled":	true
+}
