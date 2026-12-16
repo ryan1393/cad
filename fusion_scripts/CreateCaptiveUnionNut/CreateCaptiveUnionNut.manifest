@@ -1,0 +1,10 @@
+{
+	"autodeskProduct":	"Fusion",
+	"type":	"script",
+	"author":	"Antigravity CAD Audit",
+	"description":	{
+		"":	"Generates the parametric 3D-printable Slide-Up Captive Plumbing Union Nut (M165x3 internal thread with 3D-print radial clearance, 45-deg self-centering captive conical seat, 153.6 mm bottom slide-up bore, and 16x ergonomic hand-grip ribs)."
+	},
+	"supportedOS":	"windows|mac",
+	"editEnabled":	true
+}

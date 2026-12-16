@@ -1,33 +1,35 @@
 # -*- coding: utf-8 -*-
 """
-Autodesk Fusion 3D-Printing Cleanup & Thread-Restoration Script for `upper-shroud.f3d`
-======================================================================================
+Autodesk Fusion 3D-Printing Cleanup & Captive Union Flange Script for `upper-shroud.f3d`
+========================================================================================
+Upgrades `upper-shroud.f3d` for the **Slide-Up Captive Plumbing Union Nut** system!
+
 Run inside Autodesk Fusion:
   1. Open `upper-shroud.f3d` (save a backup copy or milestone version first).
-  2. Go to Utilities -> Scripts and Add-Ins (Shift+S).
-  3. On the "Scripts" tab, click the green "+" icon -> select the
-     `fusion_scripts/CleanupUpperShroud` folder -> click "Run".
+  2. Go to Utilities -> Scripts and Add-Ins (`Shift+S`).
+  3. Add `fusion_scripts/CleanupUpperShroud` -> click "Run".
 
 What this script automates in the live Fusion parametric kernel:
-  1. Creates 19 named 3D-Printing User Parameters (including explicit M5 x 20 mm
-     slip-fit dowel-pin clearance parameters `5.0 mm + 0.20 mm = 5.20 mm` matching
-     the nozzle's `5.075 mm` snug hole) and rebinds 23 model parameters (`d3`..`d397`).
+  1. Creates 21 named 3D-Printing User Parameters (including `flange_od = 160 mm`,
+     `flange_land_height = 8.5 mm`, and explicit `M5 x 20 mm` slip-fit dowel-pin
+     clearance parameters `5.0 mm + 0.20 mm = 5.20 mm`) and rebinds 23 `d*` parameters.
   2. Deletes empty `Base Feature2` (`0` bodies) and suppressed `Extrude7`.
-  3. Imports the exact phase-matched `M165x3` Left-Handed upper thread sleeve
-     (`missing-M165x3-LH-thread-sleeve.step`, `Z = -19.05 .. 0.00 mm`, extracted
-     directly from `might-oak-nozzle.f3d`) into a parametric `BaseFeature` so its
-     thread crests at `Z = 0` (`118.89°` / `169.11°`) match `might-oak-nozzle` with
-     `0.00°` phase error across the `5 mm` dowel-pinned joint.
-  4. Boolean-joins all 4 solid bodies (`24`-port upper cone + restored `M165x3`
-     Left-Handed upper thread sleeve + `M110x3` Left-Handed lower inlet neck +
-     `3`-face central cone core) into **1 single watertight solid (`upper-shroud`)**.
-  5. Preserves Left-Handed threads on both `M165x3` and `M110x3` to match existing
-     printed mating parts, assigns a 3D-printing polymer physical material
-     (`PETG` / `ABS` / `PLA`), renames sketches/features/body, runs `computeAll()`,
-     and reports timeline health + upside-down (`Z = 0` on bed) print guidance.
+  3. Creates a native parametric `Sketch` (`captive-union-flange-profile`) + `360° Revolve`
+     (`Join`) adding the **`OD = 160.0 mm` Captive Union Flange Collar with a `45.0°`
+     self-centering conical underside shoulder** (`Z = -12.3 .. 0.0 mm`, plus a `0.6 mm`
+     anti-elephant's-foot bevel at `Z = 0`):
+     • Clears the Union Nut's `162.2 mm` upper bore by `+2.2 mm` diametrally.
+     • Engages the Union Nut's `153.6 mm` lower captive lip across `22.3 cm²` of `45°`
+       conical bearing area.
+     • Prints **100% support-free** upside-down with `Z = 0` flat on the build plate!
+  4. Boolean-joins all shroud bodies (`24`-port cone with flange + `M110x3` Left-Handed
+     lower inlet neck + central cone core) into **1 single watertight solid (`upper-shroud`)**,
+     preserving the bottom Left-Handed `M110x3` thread for your existing fountain base.
+  5. Assigns `PETG` / `ABS` / `PLA` physical material, renames sketches/features/body,
+     runs `design.computeAll()`, and reports timeline health.
 """
 
-import os
+import math
 import traceback
 
 try:
@@ -38,9 +40,11 @@ except ImportError:
 
 
 USER_PARAMETERS = [
-    ("base_od", "6 in", "in", "Top cylinder outer diameter at Z = -0.75..0 in (collar ID)"),
-    ("collar_od", "6.5 in", "in", "M165x3 Left-Handed upper thread outer blank diameter"),
-    ("collar_height", "0.75 in", "in", "Axial height of top cylindrical M165x3 collar section (19.05 mm)"),
+    ("base_od", "6 in", "in", "Top cylinder outer diameter at Z = -0.75..0 in (152.4 mm)"),
+    ("flange_od", "160 mm", "mm", "Captive Union Flange outer diameter (clears 162.2 mm nut bore)"),
+    ("flange_land_height", "8.5 mm", "mm", "Axial thickness of OD=160 mm flange before 45-deg bevel"),
+    ("collar_od", "6.5 in", "in", "Reference outer circle in Sketch8"),
+    ("collar_height", "0.75 in", "in", "Axial height of top cylindrical neck section (19.05 mm)"),
     ("shroud_cone_height", "4 in", "in", "Axial height of 24-port upper conical manifold (101.6 mm)"),
     ("tube_od", "0.75 in", "in", "Outer reference circle diameter in Sketch8"),
     ("tube_bore_id", "0.625 in", "in", "Water channel bore diameter at Z=0 mating face (15.875 mm)"),
@@ -92,7 +96,7 @@ def _ensure_user_parameters(design, log):
     for name, expr, unit, comment in USER_PARAMETERS:
         up = user_params.itemByName(name)
         if up is None:
-            up = user_params.add(name, adsk.core.ValueInput.createByString(expr), unit, comment)
+            user_params.add(name, adsk.core.ValueInput.createByString(expr), unit, comment)
             created += 1
         else:
             up.comment = comment
@@ -141,68 +145,61 @@ def _cleanup_dead_features(root, log):
     log.append(f"Removed dead/suppressed timeline items: {removed or 'none'}.")
 
 
-def _import_missing_thread_sleeve(app, ui, root, log):
-    """Import missing-M165x3-LH-thread-sleeve.step into a parametric BaseFeature in rootComponent."""
-    # Check if already imported
-    base_feats = getattr(root.features, "baseFeatures", None)
-    if base_feats is not None and base_feats.itemByName("Restored-M165x3-LH-Sleeve") is not None:
-        log.append("Restored-M165x3-LH-Sleeve already present; skipping duplicate STEP import.")
+def _add_captive_union_flange(design, root, log):
+    """Create native parametric Sketch + 360° Revolve (Join) for the 160 mm / 45° Captive Union Flange."""
+    design.timeline.moveToEnd()
+    if root.sketches.itemByName("captive-union-flange-profile") is not None:
+        log.append("`captive-union-flange-profile` already exists; skipping duplicate flange creation.")
         return
 
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    step_path = os.path.join(script_dir, "missing-M165x3-LH-thread-sleeve.step")
-    if not os.path.isfile(step_path) and ui is not None and hasattr(ui, "createFileDialog"):
-        dlg = ui.createFileDialog()
-        dlg.title = "Select missing-M165x3-LH-thread-sleeve.step"
-        dlg.filter = "STEP Files (*.step;*.stp)"
-        if dlg.showOpen() == adsk.core.DialogResults.DialogOK:
-            step_path = dlg.filename
+    sk = root.sketches.add(root.xZConstructionPlane)
+    sk.name = "captive-union-flange-profile"
+    lines = sk.sketchCurves.sketchLines
 
-    if not os.path.isfile(step_path):
-        log.append(f"WARNING: STEP sleeve not found at {step_path}; could not import upper M165x3 threads.")
-        return
+    # Overlap slightly inward to R = 75.80 mm (0.40 mm into the solid wall, safely outside the R=73.98 mm water ports!)
+    # so Fusion's 360° Revolve Join fuses cleanly without coincident-cylinder tangency!
+    flange_rz_mm = [
+        (75.80,   0.00),
+        (79.40,   0.00),  # 0.6 mm x 45° anti-elephant's-foot chamfer at Z = 0 build plate!
+        (80.00,  -0.60),
+        (80.00,  -8.50),  # OD = 160.00 mm solid flange land
+        (76.20, -12.30),  # Exact 45.0° self-centering captive conical bearing shoulder!
+        (75.80, -12.30),
+    ]
+    pts_sk = [
+        sk.modelToSketchSpace(adsk.core.Point3D.create(r_mm / 10.0, 0.0, z_mm / 10.0))
+        for r_mm, z_mm in flange_rz_mm
+    ]
+    prev_ln, first_ln = None, None
+    for i in range(len(pts_sk)):
+        start_pt = prev_ln.endSketchPoint if prev_ln is not None else pts_sk[i]
+        end_pt = first_ln.startSketchPoint if (i == len(pts_sk) - 1 and first_ln is not None) else pts_sk[(i + 1) % len(pts_sk)]
+        ln = lines.addByTwoPoints(start_pt, end_pt)
+        if first_ln is None:
+            first_ln = ln
+        prev_ln = ln
 
-    import_mgr = app.importManager
-    step_opts = import_mgr.createSTEPImportOptions(step_path)
-
-    # Preferred method: import into temporary document, copy native BRepBody into a root BaseFeature, close temp doc
-    try:
-        tmp_doc = import_mgr.importToNewDocument(step_opts)
-        tmp_design = adsk.fusion.Design.cast(tmp_doc.products.itemByProductType("DesignProductType"))
-        src_body = tmp_design.rootComponent.bRepBodies.item(0)
-
-        bf = base_feats.add()
-        bf.startEdit()
-        added = root.bRepBodies.add(src_body, bf)
-        added.name = "restored-M165x3-LH-sleeve"
-        bf.finishEdit()
-        bf.name = "Restored-M165x3-LH-Sleeve"
-        tmp_doc.close(False)
-        log.append(
-            "Imported phase-matched `M165x3` Left-Handed upper thread sleeve (`Z = -19.05..0.00 mm`) "
-            "into root component via `Restored-M165x3-LH-Sleeve`."
-        )
-        return
-    except Exception as primary_exc:
-        # Fallback: importToTarget into root and copy occurrence body into root
+    revolves = root.features.revolveFeatures
+    rev_in = revolves.createInput(
+        sk.profiles.item(0),
+        root.zConstructionAxis,
+        adsk.fusion.FeatureOperations.JoinFeatureOperation,
+    )
+    rev_in.setAngleExtent(False, adsk.core.ValueInput.createByReal(2.0 * math.pi))
+    if root.bRepBodies.count > 0:
         try:
-            occs_before = root.occurrences.count
-            import_mgr.importToTarget(step_opts, root)
-            if root.occurrences.count > occs_before:
-                occ = root.occurrences.item(root.occurrences.count - 1)
-                if occ.bRepBodies.count > 0:
-                    occ.bRepBodies.item(0).copyToComponent(root)
-                    occ.deleteMe()
-            log.append("Imported phase-matched `M165x3` Left-Handed sleeve via `importToTarget` fallback.")
-        except Exception as fallback_exc:
-            log.append(
-                f"WARNING: Could not auto-import STEP sleeve ({primary_exc}; fallback: {fallback_exc}). "
-                "Use Insert -> Insert Derive or File -> Upload/Insert on missing-M165x3-LH-thread-sleeve.step."
-            )
+            rev_in.participantBodies = [root.bRepBodies.item(0)]
+        except Exception:
+            pass
+    rev_feat = revolves.add(rev_in)
+    rev_feat.name = "Revolve-captive-union-flange"
+    log.append(
+        "Added parametric `OD = 160.0 mm` Captive Union Flange with `45.0°` self-centering conical shoulder "
+        "(`Z = -12.3..0.0 mm`, 100% support-free when printed upside-down on `Z = 0`)."
+    )
 
 
 def _unify_all_shroud_bodies(design, root, log):
-    """Boolean-join the 24-port cone, M165x3 upper sleeve, M110x3 lower neck, and central core into 1 solid."""
     design.timeline.moveToEnd()
     combines = root.features.combineFeatures
     solids = [root.bRepBodies.item(i) for i in range(root.bRepBodies.count) if root.bRepBodies.item(i).isSolid]
@@ -210,7 +207,6 @@ def _unify_all_shroud_bodies(design, root, log):
         log.append(f"Body unification: already {len(solids)} solid body.")
         return
 
-    # Pick the largest/main upper cone body as targetBody
     target = solids[0]
     target_tok = getattr(target, "entityToken", None)
     tools = adsk.core.ObjectCollection.create()
@@ -229,7 +225,7 @@ def _unify_all_shroud_bodies(design, root, log):
         join_feat = combines.add(comb_in)
         join_feat.name = "Join-all-upper-shroud-bodies"
         log.append(
-            f"Unified {tools.count + 1} bodies (24-port cone + M165x3 LH upper threads + M110x3 LH lower neck "
+            f"Unified {tools.count + 1} bodies (24-port cone with Captive Flange + M110x3 LH lower neck "
             "+ central cone core) into 1 watertight solid (`upper-shroud`)."
         )
     except Exception as exc:
@@ -343,8 +339,8 @@ def _audit_timeline_health(design, root, log):
     )
     log.append(f"Active solid bodies ({len(solid_names)}): {', '.join(solid_names)}")
     log.append(
-        "3D-Print Slicer Reminder: Flip 180° in your slicer so the wide Z=0 24-hole mating face "
-        "sits flat on the build plate (prints support-free up to the M110x3 Left-Handed top neck)."
+        "3D-Print Slicer Reminder: Flip 180° in your slicer so the wide Z=0 24-hole flange face "
+        "sits flat on the build plate (prints 100% support-free up to the M110x3 Left-Handed top neck)."
     )
     for w in warnings:
         log.append(f"  WARN: {w}")
@@ -370,10 +366,12 @@ def run(context):
             return
 
         proceed = ui.messageBox(
-            "Restore the missing phase-matched M165x3 Left-Handed upper threads, boolean-join all "
-            "4 bodies into 1 watertight solid, add 19 named User Parameters, and clean up `upper-shroud.f3d`?\n\n"
-            "(Preserves Left-Handed threads on both M165x3 and M110x3 to match existing printed parts.)",
-            "CleanupUpperShroud (3D-Print Edition)",
+            "Upgrade `upper-shroud.f3d` for the Slide-Up Captive Plumbing Union Nut?\n\n"
+            "• Adds parametric `OD = 160 mm` Captive Union Flange with `45°` conical shoulder (`Z = -12.3..0 mm`).\n"
+            "• Boolean-joins all bodies into 1 watertight solid (`upper-shroud`).\n"
+            "• Preserves bottom Left-Handed `M110x3` inlet thread for your existing fountain base.\n"
+            "• Adds 21 named User Parameters and sets PETG/ABS/PLA material.",
+            "CleanupUpperShroud — Captive Union Flange Edition",
             adsk.core.MessageBoxButtonTypes.OKCancelButtonType,
             adsk.core.MessageBoxIconTypes.QuestionIconType,
         )
@@ -386,14 +384,14 @@ def run(context):
         _ensure_user_parameters(design, log)
         _rebind_model_parameters(design, log)
         _cleanup_dead_features(root, log)
-        _import_missing_thread_sleeve(app, ui, root, log)
+        _add_captive_union_flange(design, root, log)
         _unify_all_shroud_bodies(design, root, log)
         _assign_3d_print_material(app, root, log)
         _rename_items(root, log)
         _audit_timeline_health(design, root, log)
 
         report_text = "\n".join(log)
-        app.log("=== CleanupUpperShroud (3D-Print Edition) Report ===\n" + report_text)
+        app.log("=== CleanupUpperShroud (Captive Union Flange Edition) Report ===\n" + report_text)
         ui.messageBox(report_text, "CleanupUpperShroud — Completed")
 
     except Exception:

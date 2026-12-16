@@ -19,20 +19,18 @@ Calibrated specifically for 3D Printing (preserving proven print & mating fits):
      from `1.26 mm` (~3 walls) back to the full `1.588 mm` (`4 x 0.40 mm` watertight
      slicer perimeters).
   3. Deletes the 3 abandoned suppressed tapped-hole features (`Hole4`, `Hole2`, `Hole3`).
-  4. Fixes the `M165x3` threaded-collar workflow for clean slicing:
+  4. Upgrades the `M165x3` threaded collar for the Slide-Up Captive Plumbing Union Nut:
      - Deletes `Split9` (removing the stray `-Z` scrap sleeve below the `Z = 0` build
        plate and the 4 broken split-helix faces).
      - Converts `Extrude3` from `Symmetric (±0.75 in)` to `One Side (+collar_height)`
-       so nothing protrudes below the `Z = 0` build plate, and prompts whether to
-       `Join` the collar into `Body1` (creating 1 watertight solid with a `5.09 mm`
-       outer inlet wall instead of a `0.635 mm` single-wall ligament and internal
-       `R = 76.2 mm` slicer seam) or keep it separate if printing the smooth `6.0 in`
-       slip-fit base without the collar.
-     - Fits `Thread7` (`d14`) cleanly above `Z = 0`, preserves Left-Handed `M165x3`
-       by default if your existing printed mating base already matches it (prompting
-       before changing handedness), and optionally softens `Sketch19` (`d52`) from
-       `0.05 in` (`56.3 deg` overhang) to `0.06 in` (`51.3 deg` overhang, meeting
-       `Chamfer1` cleanly without supports).
+       above `Z = 0` and `Join`s it into `Body1` (creating 1 single watertight solid
+       with a `5.09 mm` outer inlet wall instead of a `0.635 mm` single-wall ligament
+       and internal `R = 76.2 mm` slicer seam).
+     - Switches `Thread7` (`M165x3`, `d14 = 0.45 in`) to standard Right-Handed to mate
+       with `captive-union-nut`, adds a `1.8 mm x 45°` bottom `Z = 0` thread lead-in /
+       anti-elephant's-foot chamfer, and softens `Sketch19` (`d52`) from `0.05 in`
+       (`56.3 deg` overhang) to `0.06 in` (`51.3 deg` overhang, meeting `Chamfer1`
+       cleanly without supports).
   5. Converts `Extrude4` (`alignment-pin`) from `Symmetric (20.5 mm)` to
      `One Side (+alignment_pin_depth = 10.25 mm)`.
   6. Deletes redundant `Split10` (`Z = 5.08 mm` split before `C-Pattern1` & `Combine3`)
@@ -263,17 +261,16 @@ def _fix_collar_and_pin_features(
     extrudes = root.features.extrudeFeatures
     splits = root.features.splitBodyFeatures
     threads = root.features.threadFeatures
+    revolves = root.features.revolveFeatures
     combines = root.features.combineFeatures
-    removes = getattr(root.features, "removeFeatures", None)
+    chamfers = getattr(root.features, "chamferFeatures", None)
 
-    # 1. Delete brittle Split9 (which used 187 faces of Body1 and left -Z sleeve in the nozzle file).
-    # CRITICAL PHASE RULE: Do NOT change Extrude3 from Symmetric (-19.05..+19.05 mm) to One Side (0..+19.05 mm)!
-    # Because 19.05 mm / 3.00 mm pitch = 6.35 turns (a 0.35-turn = 126 deg fractional phase), Thread7 MUST remain
-    # anchored at Z = -19.05 mm so its helix at Z = 0 stays 100.00% phase-matched with upper-shroud's lower half!
+    # 1. Delete Split9 completely! With the Slide-Up Captive Union Nut, upper-shroud uses a smooth
+    # 160 mm / 45° captive flange instead of split threads — zero cross-file thread phase matching needed!
     split9 = splits.itemByName("Split9")
     if split9 is not None:
         if split9.deleteMe():
-            log.append("Deleted brittle 187-face Split9.")
+            log.append("Deleted Split9 (eliminated cross-file split thread and -Z scrap body).")
         else:
             log.append("WARNING: Split9.deleteMe() returned False.")
 
@@ -318,30 +315,59 @@ def _fix_collar_and_pin_features(
                 timeline.moveToEnd()
                 log.append(f"WARNING: Split10 cleanup encountered an issue ({exc}).")
 
-    # 4. Thread7 handedness (default Left-Handed preserved to match upper-shroud & existing printed ring)
+    # 4. Convert Extrude3 directly to One Side (+collar_height) + Join into Body1!
+    ext3 = extrudes.itemByName("Extrude3")
+    if ext3 is not None:
+        try:
+            ext3.timelineObject.rollTo(True)
+            main_body = root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None
+            dist_def = adsk.fusion.DistanceExtentDefinition.create(
+                adsk.core.ValueInput.createByString("collar_height")
+            )
+            ext3.setOneSideExtent(dist_def, adsk.fusion.ExtentDirections.PositiveExtentDirection)
+            if join_collar:
+                ext3.operation = adsk.fusion.FeatureOperations.JoinFeatureOperation
+                if main_body is not None:
+                    try:
+                        ext3.participantBodies = [main_body]
+                    except Exception:
+                        pass
+            timeline.moveToEnd()
+            log.append(
+                "Converted Extrude3 to One Side (+collar_height) + Join into Body1 "
+                "(1 watertight solid; Z=0 inlet outer wall thickened 0.635 mm -> 5.09 mm)."
+            )
+        except Exception as exc:
+            timeline.moveToEnd()
+            log.append(f"WARNING: Could not update Extrude3 ({exc}).")
+
+    # 5. Switch Thread7 to standard Right-Handed M165x3 (matching captive-union-nut) & fit 0.45 in length
     thr7 = threads.itemByName("Thread7")
     if thr7 is not None:
         try:
+            thr7.timelineObject.rollTo(True)
+            if not thr7.isFullLength:
+                target_len_expr = "0.45 in"
+                if getattr(thr7, "threadLength", None) is not None and hasattr(thr7.threadLength, "expression"):
+                    thr7.threadLength.expression = target_len_expr
+                else:
+                    d14 = design.allParameters.itemByName("d14")
+                    if d14 is not None:
+                        d14.expression = target_len_expr
             if fix_thread_rh:
-                thr7.timelineObject.rollTo(True)
                 tinfo = getattr(thr7, "threadInfo", None)
                 if tinfo is not None and not tinfo.isRightHanded:
                     tinfo.isRightHanded = True
                     thr7.threadInfo = tinfo
-                    log.append("Switched Thread7 (M165x3) from Left-Handed to Right-Handed.")
                 elif hasattr(thr7, "isRightHanded") and not thr7.isRightHanded:
                     thr7.isRightHanded = True
-                    log.append("Switched Thread7 (M165x3) from Left-Handed to Right-Handed.")
-                timeline.moveToEnd()
-            else:
-                log.append(
-                    "Preserved Thread7 (M165x3 Left-Handed, Z = -19.05..+11.43 mm) for exact Z=0 phase match with upper-shroud."
-                )
+                log.append("Switched Thread7 (`M165x3`) to standard Right-Handed to mate with `captive-union-nut`.")
+            timeline.moveToEnd()
         except Exception as exc:
             timeline.moveToEnd()
             log.append(f"WARNING: Could not update Thread7 ({exc}).")
 
-    # 5. Fix Extrude4 (alignment-pin): Symmetric (20.5 mm) -> One Side (+alignment_pin_depth = 10.25 mm)
+    # 6. Fix Extrude4 (alignment-pin): Symmetric (20.5 mm) -> One Side (+alignment_pin_depth = 10.25 mm)
     ext4 = extrudes.itemByName("Extrude4")
     if ext4 is not None:
         try:
@@ -356,58 +382,42 @@ def _fix_collar_and_pin_features(
             timeline.moveToEnd()
             log.append(f"WARNING: Could not update Extrude4 ({exc}).")
 
-    # 6. Clean XY-plane split at Z=0 on the collar body -> Remove -Z half -> Combine (Join) +Z half into Body1!
-    timeline.moveToEnd()
-    ext3 = extrudes.itemByName("Extrude3")
-    main_body = root.bRepBodies.itemByName("Body1") or (root.bRepBodies.item(0) if root.bRepBodies.count > 0 else None)
-    collar_body = None
-    if ext3 is not None and getattr(ext3, "bodies", None) is not None and ext3.bodies.count > 0:
-        collar_body = ext3.bodies.item(0)
-    else:
-        for i in range(root.bRepBodies.count):
-            cand = root.bRepBodies.item(i)
-            if cand != main_body and cand.isSolid:
-                collar_body = cand
-                break
-
-    if collar_body is not None and getattr(root, "xYConstructionPlane", None) is not None:
+    # 7. Heal Revolve7 (thread-relief bevel cut) target body if needed after collar Join
+    rev7 = revolves.itemByName("Revolve7")
+    if rev7 is not None and rev7.healthState != adsk.fusion.FeatureHealthStates.HealthyFeatureHealthState:
         try:
-            split_in = splits.createInput(collar_body, root.xYConstructionPlane, True)
-            clean_split = splits.add(split_in)
-            clean_split.name = "Split-collar-at-Z0-XY"
-
-            pos_collar, neg_collar = None, None
-            for i in range(root.bRepBodies.count):
-                b = root.bRepBodies.item(i)
-                if b == main_body or not b.isSolid:
-                    continue
-                bb = getattr(b, "boundingBox", None)
-                if bb is not None:
-                    # Fusion internal length unit is cm
-                    if bb.maxPoint.z <= 0.05 and bb.minPoint.z < -0.5:
-                        neg_collar = b
-                    elif bb.minPoint.z >= -0.05 and bb.maxPoint.z < 5.0:
-                        pos_collar = b
-
-            if neg_collar is not None and removes is not None:
-                rem_feat = removes.add(neg_collar)
-                rem_feat.name = "Remove-lower-shroud-thread-half"
-                log.append("Split collar cleanly on XY plane (Z=0) and removed -Z half (transferred to upper-shroud).")
-
-            if join_collar and pos_collar is not None and main_body is not None:
-                t_col = adsk.core.ObjectCollection.create()
-                t_col.add(pos_collar)
-                comb_in = combines.createInput(main_body, t_col)
-                comb_in.operation = adsk.fusion.FeatureOperations.JoinFeatureOperation
-                comb_in.isKeepToolBodies = False
-                join_feat = combines.add(comb_in)
-                join_feat.name = "Join-upper-M165x3-collar"
-                log.append(
-                    "Boolean-joined +Z M165x3 Left-Handed collar into main nozzle body (1 watertight solid, "
-                    "exact Z=0 helical phase preserved, outer inlet wall thickened 0.635 mm -> 5.09 mm)."
-                )
+            rev7.timelineObject.rollTo(True)
+            if root.bRepBodies.count > 0:
+                rev7.participantBodies = [root.bRepBodies.item(0)]
+            timeline.moveToEnd()
+            log.append("Healed Revolve7 participant target body after collar Join.")
         except Exception as exc:
-            log.append(f"WARNING: Clean XY-plane collar split/join encountered an issue ({exc}).")
+            timeline.moveToEnd()
+            log.append(f"WARNING: Revolve7 participant body rebind failed ({exc}).")
+
+    # 8. Add a 1.8 mm x 45° bottom Z=0 outer thread lead-in / anti-elephant's-foot chamfer if possible
+    timeline.moveToEnd()
+    if chamfers is not None and root.bRepBodies.count > 0:
+        try:
+            b0 = root.bRepBodies.item(0)
+            z0_outer_edges = adsk.core.ObjectCollection.create()
+            if getattr(b0, "edges", None) is not None:
+                for i in range(b0.edges.count):
+                    ed = b0.edges.item(i)
+                    pt = ed.pointOnEdge
+                    r_cm = (pt.x ** 2 + pt.y ** 2) ** 0.5
+                    if abs(pt.z) < 0.01 and r_cm > 8.0:
+                        z0_outer_edges.add(ed)
+            if z0_outer_edges.count > 0:
+                ch_in = chamfers.createInput2()
+                ch_in.chamferEdgeSets.addEqualDistanceChamferEdgeSet(
+                    z0_outer_edges, adsk.core.ValueInput.createByString("1.8 mm"), False
+                )
+                ch_feat = chamfers.add(ch_in)
+                ch_feat.name = "Chamfer-Z0-thread-lead-in"
+                log.append("Added 1.8 mm x 45° bottom Z=0 thread lead-in & anti-elephant's-foot chamfer.")
+        except Exception:
+            pass
 
 
 def _assign_3d_print_material(app, root, log):
@@ -560,11 +570,11 @@ def run(context):
             return
 
         proceed = ui.messageBox(
-            "Run 3D-printing timeline, parameter, wall-thickness, and phase-matched M165x3 collar cleanup?\n\n"
-            "• Preserves Left-Handed M165x3 thread & exact Z=0 helical phase matching `upper-shroud.f3d`.\n"
-            "• Splits collar cleanly on XY (Z=0), removes the -Z half, and joins the +Z half into `Body1`.\n"
+            "Run 3D-printing timeline, parameter, wall-thickness, and Right-Handed M165x3 Captive Union cleanup?\n\n"
+            "• Deletes Split9 (-Z scrap sleeve), converts Extrude3 to One Side (+0.75 in), and Joins into `Body1`.\n"
+            "• Switches `Thread7` (`M165x3`) to Right-Handed to mate with `captive-union-nut` + adds 1.8 mm Z=0 lead-in chamfer.\n"
             "• Restores 4-perimeter outer tube wall (`Extrude7`), adds 26 User Parameters, and sets PETG/ABS/PLA material.",
-            "CleanupMightOakNozzle (3D-Print Edition)",
+            "CleanupMightOakNozzle (Captive Union 3D-Print Edition)",
             adsk.core.MessageBoxButtonTypes.OKCancelButtonType,
             adsk.core.MessageBoxIconTypes.QuestionIconType,
         )
@@ -592,7 +602,7 @@ def run(context):
             design,
             root,
             join_collar=True,
-            fix_thread_rh=False,
+            fix_thread_rh=True,
             center_side_rib=center_side_rib,
             remove_split10=True,
             log=log,
@@ -602,7 +612,7 @@ def run(context):
         _audit_timeline_health(design, root, log)
 
         report_text = "\n".join(log)
-        app.log("=== CleanupMightOakNozzle (3D-Print Edition) Report ===\n" + report_text)
+        app.log("=== CleanupMightOakNozzle (Captive Union 3D-Print Edition) Report ===\n" + report_text)
         ui.messageBox(report_text, "CleanupMightOakNozzle — Completed")
 
     except Exception:

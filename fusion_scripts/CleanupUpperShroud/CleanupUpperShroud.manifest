@@ -3,7 +3,7 @@
 	"type":	"script",
 	"author":	"Antigravity CAD Audit",
 	"description":	{
-		"":	"Imports and joins the phase-matched M165x3 Left-Handed upper thread sleeve from might-oak-nozzle, unifies all upper-shroud bodies into 1 watertight solid, adds named 3D-print User Parameters, and cleans up upper-shroud.f3d."
+		"":	"Adds the parametric OD 160 mm / 45-deg Captive Union Flange Collar, unifies all upper-shroud bodies into 1 watertight solid while preserving the bottom Left-Handed M110x3 thread, adds 21 named 3D-print User Parameters, and cleans up upper-shroud.f3d."
 	},
 	"supportedOS":	"windows|mac",
 	"editEnabled":	true

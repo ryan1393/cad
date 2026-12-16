@@ -3,7 +3,7 @@
 	"type":	"script",
 	"author":	"Antigravity CAD Audit",
 	"description":	{
-		"":	"Automates parametric cleanup, named User Parameters, suppressed-feature pruning, threaded-collar boolean join, and timeline naming fixes for might-oak-nozzle.f3d."
+		"":	"Automates 3D-print timeline cleanup, 26 named User Parameters, outer-tube wall restoration, Right-Handed M165x3 Captive Union collar upgrade + boolean join, and naming fixes for might-oak-nozzle.f3d."
 	},
 	"supportedOS":	"windows|mac",
 	"editEnabled":	true
