@@ -145,16 +145,16 @@ def build_modular_float_components(root, place_in_assembly=False, log=None):
     rvf.name = "Cut-seed-vaulted-air-chamber"
 
     sk_boss = c_comp.sketches.add(c_comp.xZConstructionPlane)
-    sk_boss.name = "dovetail-and-top-pin-armor-boss"
+    sk_boss.name = "dovetail-and-lock-pin-armor-boss"
     _add_closed_poly_rz_mm(
         sk_boss,
         [
             (119.50,   2.80),
             (130.60,   2.80),
             (130.60, 109.00),
-            ( 98.50, 109.00),
-            ( 98.50,  99.00),
-            (119.50,  78.00),
+            (111.00, 109.00),
+            (111.00,  66.50),
+            (119.50,  58.00),
         ],
     )
     rbi = revs.createInput(sk_boss.profiles.item(0), c_comp.zConstructionAxis, adsk.fusion.FeatureOperations.JoinFeatureOperation)
@@ -196,14 +196,15 @@ def build_modular_float_components(root, place_in_assembly=False, log=None):
     lf = lofts.add(li)
     lf.name = "Cut-dovetail-45deg-roof-stop"
 
-    # Top-Deck 45° Drop-In Locking Pin Bore (Ø5.20 mm entering top deck at R=109.35 mm, Z=112 mm — accessible with all 8 pies!)
+    # Coaxial blind socket for Outward-Angled Pie-Deck 45° Locking Pin (enters pie top deck at R=155 mm, Z=112 mm,
+    # angles 45° inward-downward into core ring boss so extraction trajectory points UP-AND-OUTWARD away from nozzle!)
     inv_sq2 = 1.0 / math.sqrt(2.0)
-    p0_r, p0_z = 109.35 - 4.0 * inv_sq2, 112.00 + 4.0 * inv_sq2
-    p1_r, p1_z = 109.35 + 36.865 * inv_sq2, 112.00 - 36.865 * inv_sq2
-    nr, nz = inv_sq2 * 2.60, inv_sq2 * 2.60
+    p0_r, p0_z = 155.00 + 4.0 * inv_sq2, 112.00 + 4.0 * inv_sq2
+    p1_r, p1_z = 155.00 - 54.260 * inv_sq2, 112.00 - 54.260 * inv_sq2
+    nr, nz = -inv_sq2 * 2.60, inv_sq2 * 2.60
 
     sk_cpin = c_comp.sketches.add(c_comp.xZConstructionPlane)
-    sk_cpin.name = "top-deck-45deg-lock-pin-bore"
+    sk_cpin.name = "core-45deg-lock-pin-blind-socket"
     _add_closed_poly_rz_mm(
         sk_cpin,
         [(p0_r, p0_z), (p1_r, p1_z), (p1_r + nr, p1_z + nz), (p0_r + nr, p0_z + nz)],
@@ -212,7 +213,7 @@ def build_modular_float_components(root, place_in_assembly=False, log=None):
     rcpi = revs.createInput(sk_cpin.profiles.item(0), c_ax_ln, adsk.fusion.FeatureOperations.CutFeatureOperation)
     rcpi.setAngleExtent(False, adsk.core.ValueInput.createByReal(2.0 * math.pi))
     epf = revs.add(rcpi)
-    epf.name = "Cut-top-45deg-lock-pin-bore"
+    epf.name = "Cut-core-45deg-lock-pin-socket"
 
     pats = c_comp.features.circularPatternFeatures
     pcol = adsk.core.ObjectCollection.create()
@@ -226,7 +227,7 @@ def build_modular_float_components(root, place_in_assembly=False, log=None):
     cpi.totalAngle = adsk.core.ValueInput.createByString("360 deg")
     cpf = pats.add(cpi)
     cpf.name = "Pattern-8x-chambers-and-dovetails"
-    log.append("Built parametric `float-core-ring-10.5in` (8 sealed vaulted chambers + 8 top-pinned dovetail sockets).")
+    log.append("Built parametric `float-core-ring-10.5in` (8 sealed vaulted chambers + 8 dovetail sockets w/ blind lock-pin bores).")
 
     # -------------------------------------------------------------------------
     # 2. Modular 45° Add-On Pie Float Section Component
@@ -289,7 +290,7 @@ def build_modular_float_components(root, place_in_assembly=False, log=None):
     mlf = p_lofts.add(mli)
     mlf.name = "Loft-male-dovetail-45deg-top"
 
-    # Sealed 45°-vaulted internal air cell + central stiffening bulkhead rib inside pie
+    # Sealed 45°-vaulted internal air cell + ±2.8° central stiffening bulkhead rib armoring the 45° pin bore!
     sk_pvoid = p_comp.sketches.add(p_comp.xZConstructionPlane)
     sk_pvoid.name = "pie-vaulted-air-cell"
     _add_closed_poly_rz_mm(
@@ -304,18 +305,18 @@ def build_modular_float_components(root, place_in_assembly=False, log=None):
         ],
     )
     pvri = p_revs.createInput(sk_pvoid.profiles.item(0), p_comp.zConstructionAxis, adsk.fusion.FeatureOperations.CutFeatureOperation)
-    pvri.setSymmetricExtent(adsk.core.ValueInput.createByString("20.7 deg"), False)
+    pvri.setSymmetricExtent(adsk.core.ValueInput.createByString("20.8 deg"), False)
     pvrf = p_revs.add(pvri)
     pvrf.name = "Cut-pie-vaulted-air-chamber"
 
     prbi = p_revs.createInput(sk_pvoid.profiles.item(0), p_comp.zConstructionAxis, adsk.fusion.FeatureOperations.JoinFeatureOperation)
-    prbi.setSymmetricExtent(adsk.core.ValueInput.createByString("1.1 deg"), False)
+    prbi.setSymmetricExtent(adsk.core.ValueInput.createByString("2.8 deg"), False)
     prbf = p_revs.add(prbi)
     prbf.name = "Join-pie-center-bulkhead-rib"
 
-    # Aligned Top-Deck 45° blind locking-pin socket (9.5 mm deep into solid dovetail root, 0 air-cell intersection!)
+    # Outward-Angled Pie-Deck 45° Drop-In Locking-Pin Through-Bore (enters pie top deck at R=155 mm, Z=112 mm)
     sk_ppin = p_comp.sketches.add(p_comp.xZConstructionPlane)
-    sk_ppin.name = "pie-top-45deg-lock-pin-socket"
+    sk_ppin.name = "pie-outward-45deg-lock-pin-bore"
     _add_closed_poly_rz_mm(
         sk_ppin,
         [(p0_r, p0_z), (p1_r, p1_z), (p1_r + nr, p1_z + nz), (p0_r + nr, p0_z + nz)],
@@ -324,20 +325,20 @@ def build_modular_float_components(root, place_in_assembly=False, log=None):
     rppi = p_revs.createInput(sk_ppin.profiles.item(0), p_ax_ln, adsk.fusion.FeatureOperations.CutFeatureOperation)
     rppi.setAngleExtent(False, adsk.core.ValueInput.createByReal(2.0 * math.pi))
     pepf = p_revs.add(rppi)
-    pepf.name = "Cut-pie-top-45deg-lock-pin-socket"
+    pepf.name = "Cut-pie-outward-45deg-lock-pin-bore"
 
     # -------------------------------------------------------------------------
-    # 3. 3D-Printable Top Drop-In Finger-Knob Locking Pin Component
+    # 3. 3D-Printable Outward-Angled Finger-Knob Locking Pin Component
     # -------------------------------------------------------------------------
     lp_mat = adsk.core.Matrix3D.create()
     if place_in_assembly:
         lp_mat.setToRotation(
-            math.radians(135.0),
+            math.radians(-135.0),
             adsk.core.Vector3D.create(0, 1, 0),
             adsk.core.Point3D.create(0, 0, 0),
         )
         lp_mat.translation = adsk.core.Vector3D.create(
-            (109.35 - 15.90 * inv_sq2) / 10.0,
+            (155.00 + 15.90 * inv_sq2) / 10.0,
             0.0,
             z_off_cm + (112.00 + 15.90 * inv_sq2) / 10.0,
         )
@@ -361,19 +362,19 @@ def build_modular_float_components(root, place_in_assembly=False, log=None):
             (5.50,  8.00),
             (5.50,  9.98),
             (2.38, 13.10),
-            (2.38, 50.80),
-            (1.58, 51.60),
-            (0.00, 51.60),
+            (2.38, 68.10),
+            (1.58, 68.90),
+            (0.00, 68.90),
         ],
     )
     lp_revs = lp_comp.features.revolveFeatures
     lpri = lp_revs.createInput(sk_lp.profiles.item(0), lp_comp.zConstructionAxis, adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
     lpri.setAngleExtent(False, adsk.core.ValueInput.createByReal(2.0 * math.pi))
     lprf = lp_revs.add(lpri)
-    lprf.name = "Revolve-top-dovetail-lock-pin"
+    lprf.name = "Revolve-outward-dovetail-lock-pin"
     lprf.bodies.item(0).name = "float-dovetail-lock-pin"
 
-    log.append("Built parametric `float-addon-pie-section` + top-loading `float-dovetail-lock-pin` (accessible with all 8 pies!).")
+    log.append("Built parametric `float-addon-pie-section` + outward-angled `float-dovetail-lock-pin` (zero nozzle/nut interference!).")
     return core_occ, pie_occ, lpin_occ
 
 

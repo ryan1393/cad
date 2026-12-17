@@ -468,7 +468,7 @@ def run(context):
             core_float_occ, pie0_occ, lpin0_occ = mod_float.build_modular_float_components(root, place_in_assembly=True, log=log)
             float_occs.extend([core_float_occ, pie0_occ, lpin0_occ])
             inv_sq2 = 1.0 / math.sqrt(2.0)
-            lp_r_cm = (109.35 - 15.90 * inv_sq2) / 10.0
+            lp_r_cm = (155.00 + 15.90 * inv_sq2) / 10.0
             lp_z_cm = -12.80 + (112.00 + 15.90 * inv_sq2) / 10.0
             for ang_deg in (45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0):
                 a_rad = math.radians(ang_deg)
@@ -479,7 +479,7 @@ def run(context):
 
                 lp_tilt = adsk.core.Matrix3D.create()
                 lp_tilt.setToRotation(
-                    math.radians(135.0),
+                    math.radians(-135.0),
                     adsk.core.Vector3D.create(0, 1, 0),
                     adsk.core.Point3D.create(0, 0, 0),
                 )
@@ -490,7 +490,7 @@ def run(context):
                     lp_r_cm * math.cos(a_rad), lp_r_cm * math.sin(a_rad), lp_z_cm
                 )
                 float_occs.append(root.occurrences.addExistingComponent(lpin0_occ.component, lp_tilt))
-            log.append("Placed `float-core-ring-10.5in` + all `8x` linked `float-addon-pie-section` & `8x` top `float-dovetail-lock-pin` modules.")
+            log.append("Placed `float-core-ring-10.5in` + all `8x` linked `float-addon-pie-section` & `8x` outward `float-dovetail-lock-pin` modules.")
 
         if design.snapshots.hasPendingSnapshot:
             design.snapshots.add()
