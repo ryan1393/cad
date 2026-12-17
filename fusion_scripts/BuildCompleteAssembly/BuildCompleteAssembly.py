@@ -470,7 +470,7 @@ def run(context):
             inv_sq2 = 1.0 / math.sqrt(2.0)
             lp_r_cm = (109.35 - 15.90 * inv_sq2) / 10.0
             lp_z_cm = -12.80 + (112.00 + 15.90 * inv_sq2) / 10.0
-            for ang_deg in (90.0, 180.0, 270.0):
+            for ang_deg in (45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0):
                 a_rad = math.radians(ang_deg)
                 p_tr = adsk.core.Matrix3D.create()
                 p_tr.setToRotation(a_rad, adsk.core.Vector3D.create(0, 0, 1), adsk.core.Point3D.create(0, 0, 0))
@@ -490,7 +490,7 @@ def run(context):
                     lp_r_cm * math.cos(a_rad), lp_r_cm * math.sin(a_rad), lp_z_cm
                 )
                 float_occs.append(root.occurrences.addExistingComponent(lpin0_occ.component, lp_tilt))
-            log.append("Placed `float-core-ring-10.5in` + `4x` linked `float-addon-pie-section` & top `float-dovetail-lock-pin` modules.")
+            log.append("Placed `float-core-ring-10.5in` + all `8x` linked `float-addon-pie-section` & `8x` top `float-dovetail-lock-pin` modules.")
 
         if design.snapshots.hasPendingSnapshot:
             design.snapshots.add()
