@@ -1,0 +1,10 @@
+{
+	"autodeskProduct":	"Fusion",
+	"type":	"script",
+	"author":	"Antigravity CAD Audit",
+	"description":	{
+		"":	"Adds the parametric OD 160 mm / 45-deg Captive Union Flange Collar, unifies all upper-shroud bodies into 1 watertight solid while preserving the bottom Left-Handed M110x3 thread, adds 21 named 3D-print User Parameters, and cleans up upper-shroud.f3d."
+	},
+	"supportedOS":	"windows|mac",
+	"editEnabled":	true
+}

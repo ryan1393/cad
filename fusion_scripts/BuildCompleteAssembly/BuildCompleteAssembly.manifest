@@ -1,0 +1,10 @@
+{
+	"autodeskProduct":	"Fusion",
+	"type":	"script",
+	"author":	"Antigravity CAD Audit",
+	"description":	{
+		"":	"Builds the complete 5-component Mighty Oak Captive Union Assembly WITH FULL PARAMETRIC TIMELINE inside Autodesk Fusion (imports original upper-shroud.f3d & might-oak-nozzle.f3d with native timeline features, upgrades both for the Captive Union system, and natively models captive-union-nut, tpu-24-port-face-gasket, m5x20-dowel-pin, and As-Built Joints)."
+	},
+	"supportedOS":	"windows|mac",
+	"editEnabled":	true
+}
